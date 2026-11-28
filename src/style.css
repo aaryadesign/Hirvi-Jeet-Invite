@@ -1,0 +1,249 @@
+:root {
+  --paper: #f6ead8;
+  --maroon: #6a1424;
+  --sepia: #4a2c1c;
+  --marigold: #b4521a;
+  --script: 'Parisienne', cursive;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --deva: 'Yatra One', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper);
+  color: var(--maroon);
+  font-family: var(--serif);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body.locked { overflow: hidden; height: 100svh; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+
+#scene { position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block; }
+
+/* ---------- loader ---------- */
+#loader {
+  position: fixed; inset: 0; z-index: 50; background: var(--paper);
+  display: grid; place-items: center;
+  transition: opacity .9s ease, visibility .9s;
+}
+#loader span {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--marigold);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { transform: scale(.55); opacity: .5; } }
+#loader.done { opacity: 0; visibility: hidden; }
+
+/* ---------- gate (sits over the painted doors) ---------- */
+#gate { position: fixed; inset: 0; z-index: 20; }
+#gate.gone { display: none; }
+/* the two painted doors, meeting at the seal; they slide apart like the reference */
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50.2%;
+  background-size: cover; background-repeat: no-repeat;
+  will-change: transform;
+}
+.door.l { left: 0; background-image: url(/art/door-l.webp); background-position: right center; box-shadow: 6px 0 18px rgba(60, 30, 10, .18); }
+.door.r { right: 0; background-image: url(/art/door-r.webp); background-position: left center; box-shadow: -6px 0 18px rgba(60, 30, 10, .18); }
+.gate-shri, .gate-hint { z-index: 1; }
+#open-btn { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+#open-btn:focus-visible { outline: 2px solid var(--marigold); outline-offset: -10px; }
+.gate-shri, .gate-hint {
+  position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
+  color: var(--maroon);
+  text-shadow: 0 0 4px #fbf3e6, 0 0 10px #fbf3e6, 0 0 20px #fbf3e6, 0 0 34px #fbf3e6;
+}
+.gate-shri { top: max(22px, env(safe-area-inset-top)); font-family: var(--deva); font-size: 18px; padding: 10px 0; }
+.gate-hint {
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 10px));
+  font-family: var(--script); font-size: 44px; padding: 6px 0 10px;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+#gate.opening .gate-hint { animation: none; } /* let the fade-out take over */
+@keyframes breathe { 50% { opacity: .6; transform: translateY(-3px); } }
+/* a soft haze of paper behind the captions so they read on the carved doors, without a box */
+.gate-shri::before, .gate-hint::before {
+  content: ''; position: absolute; inset: -14px 18%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(250, 242, 228, .92), rgba(250, 242, 228, .75) 55%, rgba(250, 242, 228, 0));
+}
+
+/* ---------- hero ---------- */
+#content { position: relative; z-index: 2; visibility: hidden; }
+body.opened #content { visibility: visible; }
+
+.hero {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 15svh;
+  text-align: center;
+  pointer-events: none;
+}
+.hero > * { text-shadow: 0 0 10px rgba(251, 243, 230, .9), 0 0 26px rgba(251, 243, 230, .8); }
+
+.shubh { font-family: var(--deva); font-size: 20px; line-height: 1.4; color: var(--marigold); }
+
+.names { font-family: var(--script); font-weight: 400; line-height: 1.02; margin-top: 6px; }
+.names .name {
+  display: block; font-size: min(18.5vw, 10svh, 104px); /* bound by width and height, so it never outgrows the frame */ color: var(--maroon);
+  transform: translateX(var(--ink, 0px)); /* optical centring, measured from the glyphs in main.js */
+  /* handwritten reveal: a soft mask slides left → right */
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+  -webkit-mask-position: var(--wipe, 0%) 0; mask-position: var(--wipe, 0%) 0;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  padding: .12em .5em .4em; margin: -.12em -.5em -.4em;
+}
+.names .and { display: block; font-size: min(10vw, 5.4svh, 52px); line-height: .9; color: var(--marigold); transform: translateX(var(--ink, 0px)); }
+
+
+
+.when {
+  margin-top: clamp(22px, 3.6svh, 34px);
+  font-weight: 600; font-size: 15px; text-transform: uppercase;
+  letter-spacing: .2em; padding-left: .2em; /* keep tracked caps centred */
+  font-variant-numeric: lining-nums;
+  color: var(--sepia);
+}
+.where { margin-top: 2px; font-style: italic; font-weight: 500; font-size: 19px; color: var(--sepia); }
+
+/* scroll cue: appears once the names are written, fades as soon as the walk begins */
+.scroll-cue {
+  position: absolute; left: 0; right: 0; bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px));
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-style: italic; font-weight: 500; font-size: 16px; color: var(--sepia);
+  opacity: 0;
+}
+.scroll-cue i { width: 1px; height: 26px; background: linear-gradient(var(--sepia), transparent); transform-origin: top; animation: drip 2.4s ease-in-out infinite; }
+@keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- the walk: a tall track scrolls past a stage that stays put ---------- */
+#track { height: 1530svh; position: relative; } /* courtyard, six celebrations, the venue, the RSVP, a little rest */
+#stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+/* ---------- 2 · the invitation, inside the marble arch ---------- */
+.invite {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  /* the clear opening of the arch, set from the scene in main.js */
+  padding: var(--inv-top, 16svh) 0 var(--inv-bottom, 13svh);
+  margin: 0 auto; width: var(--inv-w, 86vw);
+  text-align: center; pointer-events: none;
+  color: var(--maroon);
+}
+.invite > * { text-shadow: 0 0 10px rgba(251, 243, 230, .95), 0 0 24px rgba(251, 243, 230, .85); opacity: 0; }
+.inv-lead {
+  font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .2em; padding-left: .2em;
+  color: var(--sepia); line-height: 1.5;
+}
+.inv-person { margin-top: clamp(10px, 2.2svh, 22px); }
+.inv-name {
+  font-family: var(--script); font-weight: 400; line-height: 1.05;
+  font-size: min(15vw, 8.2svh, 86px);
+  transform: translateX(var(--ink, 0px));
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+  -webkit-mask-position: var(--wipe, 0%) 0; mask-position: var(--wipe, 0%) 0;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  padding: .12em .5em .3em; margin: -.12em -.5em -.3em;
+}
+.inv-parents { margin-top: 2px; font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.35; color: var(--sepia); }
+.inv-and { margin-top: clamp(8px, 1.8svh, 18px); font-family: var(--script); font-size: min(9vw, 4.6svh, 44px); line-height: 1; color: var(--marigold); }
+.inv-close {
+  margin-top: clamp(16px, 3.2svh, 30px);
+  font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.35; color: var(--sepia);
+}
+.inv-close::before {
+  content: ''; display: block; width: 46px; height: 1px; margin: 0 auto clamp(12px, 2.2svh, 20px);
+  background: linear-gradient(90deg, transparent, var(--marigold), transparent);
+}
+
+/* ---------- 3 · the celebrations, written above each painted vignette ---------- */
+.events { position: absolute; inset: 0; pointer-events: none; }
+.ev {
+  position: absolute; left: 0; right: 0; top: 0; bottom: var(--ev-bottom, 48svh);
+  padding: max(9svh, calc(env(safe-area-inset-top) + 40px)) 24px 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: var(--maroon); visibility: hidden;
+}
+.ev > * { text-shadow: 0 0 10px rgba(251, 243, 230, .95), 0 0 24px rgba(251, 243, 230, .85), 0 0 40px rgba(251, 243, 230, .6); opacity: 0; }
+.ev .ev-name { opacity: 1; }
+.ev-day {
+  font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .18em; padding-left: .18em;
+  font-variant-numeric: lining-nums; color: var(--sepia); line-height: 1.5;
+}
+.ev-day span, .ev-dress span { color: var(--marigold); }
+.ev-name {
+  margin-top: clamp(6px, 1.2svh, 12px);
+  font-family: var(--script); font-weight: 400; line-height: 1.05;
+  font-size: min(15vw, 8.4svh, 84px);
+  transform: translateX(var(--ink, 0px));
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+  -webkit-mask-position: var(--wipe, 0%) 0; mask-position: var(--wipe, 0%) 0;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  padding: .12em .5em .3em; margin-left: -.5em; margin-right: -.5em; margin-bottom: -.3em;
+}
+.ev-theme { margin-top: clamp(8px, 1.6svh, 14px); font-style: italic; font-weight: 500; font-size: 20px; color: var(--sepia); }
+.ev-dress { margin-top: 4px; font-weight: 500; font-size: 16px; color: var(--sepia); }
+
+/* night: ivory words under the lanterns */
+.ev.night { color: #fbf1df; }
+.ev.night > * { text-shadow: 0 0 10px rgba(30, 20, 50, .9), 0 0 26px rgba(30, 20, 50, .75), 0 0 44px rgba(30, 20, 50, .5); }
+.ev.night .ev-day, .ev.night .ev-theme, .ev.night .ev-dress { color: #f1e2c6; }
+.ev.night .ev-day span, .ev.night .ev-dress span { color: #f2b35c; }
+
+/* ---------- 4 · the venue, written in the golden sky above the palace ---------- */
+.venue {
+  position: absolute; inset: 0; padding: max(10svh, 64px) 24px 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; color: var(--maroon); pointer-events: none; visibility: hidden;
+}
+@media (min-aspect-ratio: 1/1) { .venue { padding-top: max(7svh, 40px); } }
+.venue > * { text-shadow: 0 0 10px rgba(255, 240, 222, .9), 0 0 24px rgba(255, 236, 214, .75), 0 0 44px rgba(255, 232, 208, .5); opacity: 0; }
+.venue .vn-name { opacity: 1; }
+.vn-lead { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .2em; padding-left: .2em; color: var(--sepia); }
+.vn-name { opacity: 1; }
+.vn-lead { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .2em; padding-left: .2em; color: var(--sepia); }
+.vn-name {
+  margin-top: clamp(6px, 1.2svh, 12px);
+  font-family: var(--script); font-weight: 400; line-height: 1.05; font-size: min(15vw, 8.8svh, 88px);
+  transform: translateX(var(--ink, 0px));
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+  -webkit-mask-position: var(--wipe, 0%) 0; mask-position: var(--wipe, 0%) 0;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  padding: .12em .5em .3em; margin-left: -.5em; margin-right: -.5em; margin-bottom: -.3em;
+}
+.vn-addr { margin-top: clamp(10px, 1.8svh, 16px); font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.4; color: var(--sepia); }
+/* a quiet engraved button: ivory, a fine gold double rule, Google's pin so it's recognised at once */
+.vn-cta {
+  margin-top: clamp(18px, 3svh, 28px); pointer-events: auto; position: relative;
+  display: inline-flex; align-items: center; gap: 11px;
+  min-height: 48px; padding: 0 20px 0 17px; border-radius: 3px;
+  background: rgba(255, 249, 240, .9); color: var(--maroon); text-decoration: none;
+  border: 1px solid rgba(166, 120, 52, .7);
+  box-shadow: inset 0 0 0 3px rgba(255, 249, 240, .9), inset 0 0 0 4px rgba(166, 120, 52, .35), 0 6px 18px rgba(74, 44, 28, .12);
+  text-shadow: none;
+  transition: transform .35s ease, box-shadow .35s ease, background-color .35s ease;
+}
+.vn-gmaps { width: 15px; height: 21px; flex: none; }
+.vn-cta-text { font-weight: 600; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; padding-left: .1em; }
+.vn-cta-arrow { width: 16px; height: 16px; flex: none; color: rgba(166, 120, 52, 1); transition: transform .35s ease; }
+.vn-cta:hover, .vn-cta:focus-visible { background: rgba(255, 251, 245, .98); transform: translateY(-1px); box-shadow: inset 0 0 0 3px rgba(255, 251, 245, .98), inset 0 0 0 4px rgba(166, 120, 52, .45), 0 10px 24px rgba(74, 44, 28, .16); }
+.vn-cta:hover .vn-cta-arrow, .vn-cta:focus-visible .vn-cta-arrow { transform: translateX(3px); }
+.vn-cta:active { transform: translateY(0); }
+.vn-cta:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+
+/* ---------- 5 · the closing banner is drawn in the scene; its words are here for screen readers ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue i,
+  .gate-hint, #loader span { animation: none; }
+}

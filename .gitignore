@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# the full-size generated paintings (~90 MB); the site uses the compressed WebP cut from them in public/art
+art-src/*.png
