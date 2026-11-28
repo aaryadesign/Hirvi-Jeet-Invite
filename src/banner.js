@@ -176,6 +176,15 @@ export function composeBanner(img, { width, k, big }) {
     h.fillRect(0, 0, clothW, hemH);
     g.drawImage(hem, 0, Lmax - hemH, clothW, hemH);
   }
+  // the silk's back, plain (what shows on the outside of the roll): one repeat, no words
+  const silk = canvas(clothW * scale, tileH * scale);
+  {
+    const b = silk.getContext('2d');
+    b.scale(scale, scale);
+    b.drawImage(img.cc, sideL - 1, 0, clothW - sideL - sideR + 2, tileH);
+    b.drawImage(img.cl, 0, 0, sideL, tileH);
+    b.drawImage(img.cr, clothW - sideR, 0, sideR, tileH);
+  }
   g.save();
   g.translate(sideL + pad, 0);
   typeset(g, textW, big);
@@ -215,7 +224,7 @@ export function composeBanner(img, { width, k, big }) {
   }
 
   return {
-    top, cloth, bottom, Wb, clothW, Lmax, topH, botH,
+    top, cloth, silk, tileH, bottom, Wb, clothW, Lmax, topH, botH,
     rodY: (1285 - 1180 - cut) * k,   // the rod's centre, down from the top of the bottom piece
     rodR: 15 * k,                    // the rod's radius: the cloth winds onto it
   };

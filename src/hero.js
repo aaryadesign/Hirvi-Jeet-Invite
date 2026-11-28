@@ -913,8 +913,8 @@ export class Hero {
       new THREE.PlaneGeometry(art.clothW, art.Lmax, 14, segL),
       new THREE.ShaderMaterial({
         uniforms: {
-          map: { value: tex(art.cloth) }, uL: { value: 0 }, uLmax: { value: art.Lmax }, uR: { value: art.rodR },
-          uR0: { value: art.rodR }, uThick: { value: 1.1 }, uTime: { value: 0 }, uW: { value: art.clothW }, uWind: { value: 1 },
+          map: { value: tex(art.cloth) }, uSilk: { value: tex(art.silk) }, uTileH: { value: art.tileH }, uL: { value: 0 }, uLmax: { value: art.Lmax }, uR: { value: art.rodR },
+          uR0: { value: art.rodR }, uThick: { value: 1.6 }, uTime: { value: 0 }, uW: { value: art.clothW }, uWind: { value: 1 },
         },
         vertexShader: CLOTH_VERT, fragmentShader: CLOTH_FRAG,
         transparent: true, depthTest: true, depthWrite: true, side: THREE.DoubleSide,
@@ -949,12 +949,13 @@ export class Hero {
     // a heavy roll damps the wind; the open silk moves more freely
     U.uWind.value = 0.35 + 0.65 * smooth(60, 500, L);
     top.position.set(0, -art.topH / 2, 0.5);
-    cloth.position.y = -art.topH - art.Lmax / 2;
-    bottom.position.set(0, -art.topH - L + art.rodY - art.botH / 2, -R);
+    const top0 = art.topH - 4;                          // the silk starts tucked just under the rod's painting
+    cloth.position.y = -top0 - art.Lmax / 2;
+    bottom.position.set(0, -top0 - L + art.rodY - art.botH / 2, R); // on the roll's axis
     // place it: lowered in from above, then hanging near the top; when longer than the screen,
     // its foot stays near the bottom edge and the top rises away
     const ytop = Math.max(VH * 0.055, 18);
-    const foot = art.topH + L + R + (art.botH - art.rodY) + 10;
+    const foot = top0 + L + R + (art.botH - art.rodY) + 10;
     const shift = Math.max(0, ytop + foot - VH);
     const lowered = (1 - easeInOut(b.drop)) * (foot + ytop + 40);
     const y = ytop - shift - lowered;                   // css px from the top of the screen to the banner's top
@@ -967,11 +968,14 @@ export class Hero {
 }
 
 // The silk: hanging flat from the top rod down to the roll, then wound around the bottom rod as a
-// spiral (each turn one silk-thickness smaller). The breeze ripples the hanging part.
+// spiral (each turn one silk-thickness smaller). As on a real hanging scroll it leaves from the back
+// of the roll, so the roll sits just in front and shows the silk's plain back. The breeze ripples
+// the hanging part.
 const CLOTH_VERT = /* glsl */ `
   uniform float uL, uLmax, uR, uR0, uThick, uTime, uW, uWind;
   varying vec2 vUv;
   varying vec3 vN;
+  varying float vRoll, vS;
   void main() {
     vUv = uv;
     float s = (1.0 - uv.y) * uLmax;           // distance down the silk from the top rod
@@ -999,21 +1003,31 @@ const CLOTH_VERT = /* glsl */ `
       float d = s - uL;                          // how far into the roll
       float r = sqrt(max(uR * uR - uThick * d / 3.14159265, uR0 * uR0));
       float th = 6.2831853 * (uR - r) / uThick;   // one turn for every silk-thickness the radius shrinks
-      p = vec3(x, -uL - r * sin(th), -uR + r * cos(th));
-      n = vec3(0.0, -sin(th), cos(th));
+      p = vec3(x, -uL - r * sin(th), uR - r * cos(th));
+      n = vec3(0.0, -sin(th), -cos(th));         // outward from the rod
     }
+    vRoll = s > uL ? 1.0 : 0.0;
+    vS = s;
     p.y += uLmax * 0.5;                          // the mesh is centred; its top is the rod
     vN = n;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
 const CLOTH_FRAG = /* glsl */ `
-  uniform sampler2D map;
+  uniform sampler2D map, uSilk;
+  uniform float uTileH;
   varying vec2 vUv;
   varying vec3 vN;
+  varying float vRoll, vS;
   void main() {
-    vec4 c = texture2D(map, vUv);
     vec3 N = normalize(vN);
-    if (!gl_FrontFacing) N = -N;
+    vec4 c;
+    bool back = false;
+    if (vRoll > 0.5) {
+      c = texture2D(uSilk, vec2(1.0 - vUv.x, fract(vS / uTileH)));   // the plain back, wound outward
+    } else {
+      c = texture2D(map, vUv);
+      if (!gl_FrontFacing) { N = -N; back = true; }
+    }
     // warm lamplight from the palace below and in front, a cool night fill from above
     vec3 L1 = normalize(vec3(0.38, -0.45, 1.0));
     vec3 L2 = normalize(vec3(-0.25, 0.75, 0.6));
@@ -1024,7 +1038,7 @@ const CLOTH_FRAG = /* glsl */ `
     // surfaces turning away from us (the roll's top and underside, the far side of a fold) fall darker
     float facing = mix(0.42, 1.0, pow(max(N.z, 0.0), 0.7));
     vec3 col = c.rgb * light * facing + sheen * vec3(1.0, 0.88, 0.7);
-    if (!gl_FrontFacing) col *= 0.5;
+    if (back) col *= 0.5;
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }`;
