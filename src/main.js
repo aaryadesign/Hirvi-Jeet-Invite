@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { Hero, bannerTop, BANNER_FOOT } from './hero.js';
 import { Music } from './audio.js';
+import { setUpSaveDate } from './calendar.js';
 import { loadBannerArt, composeBanner, CONTENT } from './banner.js';
 
 const $ = (s) => document.querySelector(s);
@@ -161,6 +162,22 @@ gsap.ticker.add((time, deltaMs) => {
   const done = len >= bnLmax - 0.5;
   if (done && hint.classList.contains('on')) hint.classList.remove('on');
   else if (!done && !hint.classList.contains('on') && now > reader.hintAt) hint.classList.add('on');
+});
+// the Save the date link follows the button painted at the end of the silk
+const saveDate = $('#save-date');
+setUpSaveDate(saveDate);
+gsap.ticker.add(() => {
+  const c = bnArt?.cta;
+  const a = c && stop === STOPS.length - 1 && !moving && state.len >= c.y + c.h + 6 ? hero.bannerPoint(c.x, c.y) : null;
+  const b = a && hero.bannerPoint(c.x + c.w, c.y + c.h);
+  const show = !!(a && b && b.y < innerHeight - 8);
+  saveDate.classList.toggle('on', show);
+  if (show) {
+    const pad = 6;
+    saveDate.style.transform = `translate(${(a.x - pad).toFixed(1)}px, ${(a.y - pad).toFixed(1)}px)`;
+    saveDate.style.width = `${(b.x - a.x + 2 * pad).toFixed(1)}px`;
+    saveDate.style.height = `${(b.y - a.y + 2 * pad).toFixed(1)}px`;
+  }
 });
 const fine = matchMedia('(pointer: fine)').matches;
 function showReadHint() {

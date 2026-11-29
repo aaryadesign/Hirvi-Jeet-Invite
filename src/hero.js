@@ -964,6 +964,18 @@ export class Hero {
     // it hangs from the cord, swinging just a little
     group.rotation.z = Math.sin(t * 0.47) * 0.006 + Math.sin(t * 0.83 + 1.2) * 0.003;
     group.rotation.x = Math.sin(t * 0.61) * 0.012;
+    b.top0 = top0;
+  }
+
+  /** where a point on the silk is on the screen (css px), or null if it is still rolled up.
+   *  x: css px from the silk's left edge; s: css px down the silk from its top */
+  bannerPoint(x, s) {
+    const b = this.banner;
+    if (!b || !b.group.visible || s > b.len || b.top0 === undefined) return null;
+    const p = new THREE.Vector3(x - b.art.clothW / 2, -(b.top0 + s), 0);
+    b.group.updateMatrixWorld(true);
+    b.group.localToWorld(p).project(this.camera);
+    return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight };
   }
 }
 
