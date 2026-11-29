@@ -37,8 +37,9 @@ export async function loadBannerArt() {
 const MAROON = '#6a1424', SEPIA = '#4a2c1c', GOLD = '#8a5a22';
 const SERIF = '"Cormorant Garamond", Georgia, serif';
 
-/** Set the words onto the silk (or, without a context, just measure how tall they are). */
-function typeset(g, w, big) {
+/** Set the words onto the silk (or, without a context, just measure how tall they are).
+ *  `breaks` collects where each block of words ends: good places for the banner to pause. */
+function typeset(g, w, big, breaks = []) {
   let y = big ? 40 : 34;
   const cx = w / 2;
   const font = (style, size) => `${style} ${size}px ${SERIF}`;
@@ -79,16 +80,19 @@ function typeset(g, w, big) {
 
   const H = big ? 42 : Math.min(36, w / 7.4);
   for (const l of CONTENT.head) text(l, H, 'italic 600', MAROON, H * 1.16);
+  breaks.push(y + 24);
   CONTENT.groups.forEach(([title, names]) => {
     gap(34); ornament(); gap(34);
     text(title.toUpperCase(), big ? 13 : 12, '600', GOLD, 19, 2.6);
     gap(12);
     for (const n of names) { text(n, big ? 19 : 16.5, '500', MAROON, big ? 28 : 24); gap(5); }
+    breaks.push(y + 24);
   });
   gap(34); ornament(); gap(34);
   text(CONTENT.note, big ? 20 : 17.5, 'italic 500', SEPIA, big ? 29 : 25);
   gap(10);
   text(CONTENT.by.toUpperCase(), big ? 13 : 12, '600', GOLD, 19, 2.6);
+  breaks.push(y + 24);
   gap(40);
   text(CONTENT.love, big ? 21 : 19.5, 'italic 500', SEPIA, 28);
   gap(2);
@@ -144,7 +148,8 @@ export function composeBanner(img, { width, k, big }) {
   const sideL = 76 * k, sideR = 77 * k;            // the woven borders
   const pad = big ? 22 : 10;
   const textW = clothW - 2 * (sideL + pad);
-  const textH = typeset(null, textW, big);
+  const breaks = [];
+  const textH = typeset(null, textW, big, breaks);
   const hemH = 110 * k, tileH = 391 * k;
   const Lmax = textH + hemH;                       // the whole length of silk, top to the bottom rod
   const scale = Math.min(2, 4096 / Lmax);          // canvas px per css px (kept within texture limits)
@@ -224,7 +229,7 @@ export function composeBanner(img, { width, k, big }) {
   }
 
   return {
-    top, cloth, silk, tileH, bottom, Wb, clothW, Lmax, topH, botH,
+    top, cloth, silk, tileH, bottom, Wb, clothW, Lmax, topH, botH, breaks,
     rodY: (1285 - 1180 - cut) * k,   // the rod's centre, down from the top of the bottom piece
     rodR: 15 * k,                    // the rod's radius: the cloth winds onto it
   };

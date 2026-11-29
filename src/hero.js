@@ -954,8 +954,8 @@ export class Hero {
     bottom.position.set(0, -top0 - L + art.rodY - art.botH / 2, R); // on the roll's axis
     // place it: lowered in from above, then hanging near the top; when longer than the screen,
     // its foot stays near the bottom edge and the top rises away
-    const ytop = Math.max(VH * 0.055, 18);
-    const foot = top0 + L + R + (art.botH - art.rodY) + 10;
+    const ytop = bannerTop(VH);
+    const foot = top0 + L + R + (art.botH - art.rodY) + BANNER_FOOT; // clear of the tap hint below
     const shift = Math.max(0, ytop + foot - VH);
     const lowered = (1 - easeInOut(b.drop)) * (foot + ytop + 40);
     const y = ytop - shift - lowered;                   // css px from the top of the screen to the banner's top
@@ -966,6 +966,11 @@ export class Hero {
     group.rotation.x = Math.sin(t * 0.61) * 0.012;
   }
 }
+
+/** where the banner's top rests, css px from the top of the screen */
+export const bannerTop = (VH) => Math.max(VH * 0.055, 18);
+/** room kept under the banner's tassels for the tap hint and back button */
+export const BANNER_FOOT = 66;
 
 // The silk: hanging flat from the top rod down to the roll, then wound around the bottom rod as a
 // spiral (each turn one silk-thickness smaller). As on a real hanging scroll it leaves from the back

@@ -109,18 +109,8 @@ body.opened #content { visibility: visible; }
 }
 .where { margin-top: 2px; font-style: italic; font-weight: 500; font-size: 19px; color: var(--sepia); }
 
-/* scroll cue: appears once the names are written, fades as soon as the walk begins */
-.scroll-cue {
-  position: absolute; left: 0; right: 0; bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px));
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  font-style: italic; font-weight: 500; font-size: 16px; color: var(--sepia);
-  opacity: 0;
-}
-.scroll-cue i { width: 1px; height: 26px; background: linear-gradient(var(--sepia), transparent); transform-origin: top; animation: drip 2.4s ease-in-out infinite; }
-@keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-
-/* ---------- the walk: a tall track scrolls past a stage that stays put ---------- */
-#track { height: 1530svh; position: relative; } /* courtyard, six celebrations, the venue, the RSVP, a little rest */
+/* ---------- the stage: everything happens on one screen; each tap moves the scene on ---------- */
+#track { height: 100svh; position: relative; } /* the invitation moves on a tap, not a scroll */
 #stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 
 /* ---------- 2 · the invitation, inside the marble arch ---------- */
@@ -169,17 +159,17 @@ body.opened #content { visibility: visible; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; color: var(--maroon); visibility: hidden;
 }
-.ev > * { text-shadow: 0 0 10px rgba(251, 243, 230, .95), 0 0 24px rgba(251, 243, 230, .85), 0 0 40px rgba(251, 243, 230, .6); opacity: 0; }
+.ev > * { text-shadow: 0 0 2px rgba(251, 243, 230, 1), 0 0 10px rgba(251, 243, 230, .95), 0 0 24px rgba(251, 243, 230, .85), 0 0 40px rgba(251, 243, 230, .6); opacity: 0; }
 .ev .ev-name { opacity: 1; }
 .ev-day {
   font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .18em; padding-left: .18em;
   font-variant-numeric: lining-nums; color: var(--sepia); line-height: 1.5;
 }
-.ev-day span, .ev-dress span { color: var(--marigold); }
+.ev-day span { color: var(--marigold); }
 .ev-name {
   margin-top: clamp(6px, 1.2svh, 12px);
   font-family: var(--script); font-weight: 400; line-height: 1.05;
-  font-size: min(15vw, 8.4svh, 84px);
+  font-size: min(15vw, 8.4svh, 84px); white-space: nowrap;
   transform: translateX(var(--ink, 0px));
   -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
   mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
@@ -189,13 +179,12 @@ body.opened #content { visibility: visible; }
   padding: .12em .5em .3em; margin-left: -.5em; margin-right: -.5em; margin-bottom: -.3em;
 }
 .ev-theme { margin-top: clamp(8px, 1.6svh, 14px); font-style: italic; font-weight: 500; font-size: 20px; color: var(--sepia); }
-.ev-dress { margin-top: 4px; font-weight: 500; font-size: 16px; color: var(--sepia); }
 
 /* night: ivory words under the lanterns */
 .ev.night { color: #fbf1df; }
-.ev.night > * { text-shadow: 0 0 10px rgba(30, 20, 50, .9), 0 0 26px rgba(30, 20, 50, .75), 0 0 44px rgba(30, 20, 50, .5); }
-.ev.night .ev-day, .ev.night .ev-theme, .ev.night .ev-dress { color: #f1e2c6; }
-.ev.night .ev-day span, .ev.night .ev-dress span { color: #f2b35c; }
+.ev.night > * { text-shadow: 0 0 2px rgba(30, 20, 50, 1), 0 0 10px rgba(30, 20, 50, .9), 0 0 26px rgba(30, 20, 50, .75), 0 0 44px rgba(30, 20, 50, .5); }
+.ev.night .ev-day, .ev.night .ev-theme { color: #f1e2c6; }
+.ev.night .ev-day span { color: #f2b35c; }
 
 /* ---------- 4 · the venue, written in the golden sky above the palace ---------- */
 .venue {
@@ -243,7 +232,30 @@ body.opened #content { visibility: visible; }
 /* ---------- 5 · the closing banner is drawn in the scene; its words are here for screen readers ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---------- tap to continue, and a way back ---------- */
+body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#tap-hint {
+  position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 5; transform: translate(-50%, 6px);
+  padding: 7px 16px 8px; border-radius: 999px; pointer-events: none;
+  font: 600 11.5px var(--serif); text-transform: uppercase; letter-spacing: .22em; color: var(--maroon);
+  background: rgba(255, 249, 240, .78); box-shadow: 0 4px 14px rgba(40, 20, 10, .14);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .6s ease, transform .6s ease;
+}
+#tap-hint.on { opacity: 1; transform: translate(-50%, 0); animation: breathe 2.8s ease-in-out .8s infinite; }
+@keyframes breathe { 50% { opacity: .55; } }
+#back-btn {
+  position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(166, 120, 52, .45); cursor: pointer;
+  display: grid; place-items: center; color: var(--maroon);
+  background: rgba(255, 249, 240, .78); box-shadow: 0 4px 14px rgba(40, 20, 10, .14);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity .5s ease;
+}
+#back-btn svg { width: 16px; height: 16px; }
+#back-btn.on { opacity: 1; pointer-events: auto; }
+#back-btn:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue i,
-  .gate-hint, #loader span { animation: none; }
+  .gate-hint, #loader span, #tap-hint.on { animation: none; }
 }
