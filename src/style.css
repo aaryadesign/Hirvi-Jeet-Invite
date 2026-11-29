@@ -168,7 +168,7 @@ body.opened #content { visibility: visible; }
   font-variant-numeric: lining-nums; color: var(--sepia); line-height: 1.5;
   margin-top: clamp(8px, 1.6svh, 14px); /* under the name */
 }
-.ev-day span { color: var(--marigold); }
+.ev-day .ev-time { display: block; margin-top: 3px; } /* the time, on its own line under the date */
 .ev-name {
   font-family: var(--script); font-weight: 400; line-height: 1.05;
   font-size: min(15vw, 8.4svh, 84px); white-space: nowrap;
@@ -185,7 +185,6 @@ body.opened #content { visibility: visible; }
 .ev.night { color: #fbf1df; }
 .ev.night > * { text-shadow: 0 0 2px rgba(30, 20, 50, 1), 0 0 10px rgba(30, 20, 50, .9), 0 0 26px rgba(30, 20, 50, .75), 0 0 44px rgba(30, 20, 50, .5); }
 .ev.night .ev-day { color: #f1e2c6; }
-.ev.night .ev-day span { color: #f2b35c; }
 
 /* ---------- 4 · the venue, written in the golden sky above the palace ---------- */
 .venue {
