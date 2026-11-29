@@ -65,7 +65,8 @@ for n in ['flowers', 'toran', 'side']:
 p_rgb, p_a = key_magenta(load('petals.png'))
 save(p_rgb, p_a, 'petals.webp', max_w=512)
 
-d = load('doors.png')
+# the doors carry #HirviJeetGayi carved beside the seal (made by door-hashtag/: plain.py, letters.mjs, engrave.py)
+d = load('doors-engraved.png' if os.path.exists(os.path.join(HERE, 'doors-engraved.png')) else 'doors.png')
 h, w, _ = d.shape
 save(d[:, : w // 2], None, 'door-l.webp', q=80)
 save(d[:, w // 2:], None, 'door-r.webp', q=80)
