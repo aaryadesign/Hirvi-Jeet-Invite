@@ -84,7 +84,7 @@ const STOPS = [
 ];
 let VW = innerWidth, VH = innerHeight;
 const state = { v: 0, len: 0 };  // where we are, and how much of the banner is unrolled (css px)
-let stop = 0, step = 0, bnSteps = [0], moving = null, ready = false;
+let stop = 0, moving = null, ready = false;
 function apply() {
   const v = state.v;
   hero.setTravel((v - COURT_AT) / COURT_LEN, true);
@@ -101,37 +101,76 @@ function go(dir) {
   if (moving) { moving.timeScale(2.6); return; }
   const atBanner = stop === STOPS.length - 1;
   if (dir > 0) {
-    if (atBanner) { if (step < bnSteps.length - 1) unrollTo(step + 1); return; }
+    if (atBanner) { glide(1); return; }
     if (stop < STOPS.length - 1) moveTo(stop + 1);
-  } else {
-    if (atBanner && step > 0) { unrollTo(step - 1); return; }
-    if (stop > 0) moveTo(stop - 1);
-  }
+  } else if (stop > 0) moveTo(stop - 1);
 }
 function moveTo(i) {
   const d = Math.abs(STOPS[i] - state.v);
-  stop = i; step = 0;
+  stop = i;
+  reader.on = false;
+  document.body.classList.remove('reading');
   leaving();
   moving = gsap.to(state, { v: STOPS[i], len: 0, duration: Math.min(5, 1.6 + d * 1.25), ease: 'sine.inOut', onUpdate: apply, onComplete: arrived });
 }
-function unrollTo(k) {
-  const d = Math.abs(bnSteps[k] - state.len);
-  step = k;
-  leaving();
-  moving = gsap.to(state, { len: bnSteps[k], duration: Math.min(4.2, 1.4 + d / 320), ease: 'power1.inOut', onUpdate: apply, onComplete: arrived });
-}
-// the banner pauses where a family's names end, each pause showing what the last one could not
+// how much silk fits on the screen at once; the banner first opens to the end of the last
+// family whose names fit, then reads on by itself
+let bnRoom = 400, bnOpen = 400;
 function planBanner(art) {
   const R = Math.sqrt(art.rodR ** 2 + (1.6 * art.Lmax) / Math.PI);
-  const room = (VH - bannerTop(VH) - (art.topH - 4) - R - (art.botH - art.rodY) - BANNER_FOOT) * 0.92;
-  bnSteps = [0];
-  let L = 0;
-  while (L < art.Lmax - 1) {
-    const lim = L + room;
-    const fits = art.breaks.filter((b) => b > L + 40 && b <= lim);
-    L = art.Lmax <= lim ? art.Lmax : fits.length ? fits[fits.length - 1] : lim;
-    bnSteps.push(L);
+  bnRoom = (VH - bannerTop(VH) - (art.topH - 4) - R - (art.botH - art.rodY) - BANNER_FOOT) * 0.92;
+  const fits = art.breaks.filter((b) => b > 40 && b <= bnRoom);
+  bnOpen = Math.min(art.Lmax, fits.length ? fits[fits.length - 1] : bnRoom);
+}
+
+// ---- the banner reads itself out. Once lowered, it opens and then keeps unrolling, slowly
+// enough to read. Holding a finger (or the mouse) on the screen stops it; letting go starts it
+// again. A swipe or the wheel moves it along faster, and a tap glides it on by most of a screen.
+const READ_SPEED = 24, OPEN_SPEED = 230;   // css px a second
+const reader = { on: false, held: false, speed: 0, vel: 0, quietUntil: 0, lastY: 0, lastT: 0, moved: 0, downT: 0 };
+function startReading() {
+  document.body.classList.add('reading');   // the finger moves the silk, not the page
+  Object.assign(reader, { on: true, held: false, speed: 0, vel: 0, quietUntil: 0, opened: state.len >= bnOpen - 1 });
+  showReadHint();
+}
+function glide(dir) {
+  if (!reader.on) return;
+  reader.vel = dir * bnRoom * 0.6 * 3.2;   // decays at 3.2/s, so it travels ~60% of a screen
+}
+gsap.ticker.add((time, deltaMs) => {
+  if (!reader.on || moving) return;
+  const dt = Math.min(deltaMs, 50) / 1000, now = performance.now();
+  let len = state.len;
+  if (!reader.held) {
+    if (Math.abs(reader.vel) > 2) {
+      len += reader.vel * dt;
+      reader.vel *= Math.exp(-3.2 * dt);
+      reader.speed = 0;
+    } else if (now > reader.quietUntil) {
+      reader.vel = 0;
+      // quick at first while it opens, then a slow reading pace (only the first time: after
+      // someone has moved it back to the top themselves, it reads from there)
+      if (len >= bnOpen - 1) reader.opened = true;
+      const target = reader.opened ? READ_SPEED : READ_SPEED + (OPEN_SPEED - READ_SPEED) * (1 - smooth(bnOpen * 0.5, bnOpen, len));
+      reader.speed += (target - reader.speed) * Math.min(1, dt * 2.2);
+      len += reader.speed * dt;
+    }
   }
+  len = Math.max(0, Math.min(bnLmax, len));
+  if (len !== state.len) { state.len = len; apply(); }
+  const done = len >= bnLmax - 0.5;
+  if (done && hint.classList.contains('on')) hint.classList.remove('on');
+  else if (!done && !hint.classList.contains('on') && now > reader.hintAt) hint.classList.add('on');
+});
+const fine = matchMedia('(pointer: fine)').matches;
+function showReadHint() {
+  hint.textContent = fine ? 'Hold to pause · scroll to read' : 'Hold to pause · swipe to scroll';
+  hint.classList.add('long');
+  reader.hintAt = performance.now() + 1600;
+}
+function setHeld(on) {
+  reader.held = on;
+  hint.textContent = on ? 'Release to continue' : (fine ? 'Hold to pause · scroll to read' : 'Hold to pause · swipe to scroll');
 }
 
 // ---- the quiet controls: a hint to tap once a section has arrived, and a way back
@@ -144,11 +183,18 @@ function leaving() {
 }
 function arrived() {
   moving = null;
-  const last = stop === STOPS.length - 1 && step === bnSteps.length - 1;
+  if (stop === STOPS.length - 1) {          // the banner: it opens and reads itself from here
+    startReading();
+    hintTimer = setTimeout(() => backBtn.classList.add('on'), 1600);
+    return;
+  }
+  hint.textContent = 'Tap to continue';
+  hint.classList.remove('long');
+  reader.hintAt = Infinity;
   // wait for the section's words to finish writing themselves in
   const wait = stop === 1 ? 4200 : stop === 0 ? 400 : 2300;
   hintTimer = setTimeout(() => {
-    if (!last) hint.classList.add('on');
+    hint.classList.add('on');
     if (stop > 0) backBtn.classList.add('on');
   }, wait);
 }
@@ -156,11 +202,43 @@ backBtn.addEventListener('click', (e) => { e.stopPropagation(); back(); });
 
 // a tap (or a click) anywhere moves on; a swipe up or down works too, for those who try it
 let down = null;
-addEventListener('pointerdown', (e) => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) return;
+  down = { x: e.clientX, y: e.clientY };
+  // on the banner: holding stops it, dragging moves the silk under the finger
+  if (reader.on && !moving && !e.target.closest('a, button, #gate') && !(e.pointerType === 'mouse' && e.button !== 0)) {
+    setHeld(true);
+    reader.vel = 0;
+    Object.assign(reader, { lastY: e.clientY, lastT: performance.now(), moved: 0, downT: performance.now(), drag: 0 });
+  }
+});
+addEventListener('pointermove', (e) => {
+  if (!reader.held || !e.isPrimary) return;
+  const dy = e.clientY - reader.lastY, now = performance.now();
+  reader.moved += Math.abs(dy);
+  state.len = Math.max(0, Math.min(bnLmax, state.len - dy));
+  apply();
+  const v = -dy / Math.max(1, now - reader.lastT) * 1000;
+  reader.drag = reader.drag * 0.6 + v * 0.4;
+  reader.lastY = e.clientY; reader.lastT = now;
+});
+function releaseBanner() {
+  if (!reader.held) return false;
+  setHeld(false);
+  const now = performance.now();
+  if (reader.moved > 10) {
+    // a swipe carries on a little, then the slow reading picks up again
+    reader.vel = now - reader.lastT < 80 ? Math.max(-2600, Math.min(2600, reader.drag)) : 0;
+    reader.quietUntil = now + 700;
+  } else if (now - reader.downT < 260) glide(1);  // a quick tap: on by most of a screen
+  return true;
+}
+addEventListener('pointercancel', () => { releaseBanner(); down = null; });
 addEventListener('pointerup', (e) => {
   if (!down || !e.isPrimary) return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   down = null;
+  if (releaseBanner()) return;
   if (e.target.closest('a, button, #gate')) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) go(dy < 0 ? 1 : -1);
@@ -168,12 +246,18 @@ addEventListener('pointerup', (e) => {
 });
 addEventListener('keydown', (e) => {
   if (['ArrowDown', 'ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && !e.target.closest('a, button')) { e.preventDefault(); next(); }
-  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); back(); }
+  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); if (reader.on && state.len > 1) glide(-1); else back(); }
 });
 // on a desktop the wheel steps through too, one section per flick
 let wheelAcc = 0, wheelAt = 0;
 addEventListener('wheel', (e) => {
   const now = performance.now();
+  if (reader.on && !moving) {   // on the banner the wheel scrolls the silk
+    state.len = Math.max(0, Math.min(bnLmax, state.len + e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
+    reader.speed = 0; reader.vel = 0; reader.quietUntil = now + 900;
+    apply();
+    return;
+  }
   if (now - wheelAt < 900) return;
   wheelAcc = now - wheelAt > 1400 ? e.deltaY : wheelAcc + e.deltaY;
   if (Math.abs(wheelAcc) > 40) { wheelAt = now; go(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; }
@@ -296,8 +380,8 @@ if (debug) {
 }
 
 // ---------------------------------------------------------------- the closing banner
-// A rolled silk banner is lowered into the night sky and comes to rest. Then, with each tap, its
-// weighted roll drops and turns, unwinding the silk to the end of the next families' names. The banner itself is drawn in the scene (banner.js + hero.js); the words are
+// A rolled silk banner is lowered into the night sky, and its weighted roll drops and turns,
+// unwinding the silk slowly enough to read every name (see the reader above). The banner itself is drawn in the scene (banner.js + hero.js); the words are
 // also here in the page, for screen readers.
 $('#closing').innerHTML = `<h2>${CONTENT.head.join(' ')}</h2>${CONTENT.groups.map(([t, ns]) => `<h3>${t}</h3><ul>${ns.map((n) => `<li>${n}</li>`).join('')}</ul>`).join('')}<p>${CONTENT.note} ${CONTENT.by}</p><p>${CONTENT.love} ${CONTENT.family}</p><p>${CONTENT.tag}</p>`;
 let bnLmax = 0, bnBuiltW = 0, bnArt = null;
@@ -313,7 +397,5 @@ async function layoutBanner() {
     bnLmax = art.Lmax;
   }
   planBanner(bnArt);
-  // after a resize, stay at the same pause (or the nearest one that still exists)
-  step = Math.min(step, bnSteps.length - 1);
-  if (!moving) { state.len = stop === STOPS.length - 1 ? bnSteps[step] : 0; apply(); }
+  if (!moving) { state.len = stop === STOPS.length - 1 ? Math.min(state.len, bnLmax) : 0; apply(); }
 }
