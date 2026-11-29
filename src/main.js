@@ -1,15 +1,15 @@
 import gsap from 'gsap';
 import { Hero, bannerTop, BANNER_FOOT } from './hero.js';
-import { Sound } from './audio.js';
+import { Music } from './audio.js';
 import { loadBannerArt, composeBanner, CONTENT } from './banner.js';
 
 const $ = (s) => document.querySelector(s);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const sound = new Sound();
+const music = new Music(document.querySelector('#music-btn'));
 const hero = new Hero($('#scene'));
 const debug = location.search.includes('debug');
-if (debug) window.__hero = hero;
+if (debug) { window.__hero = hero; window.__music = music; }
 
 // text starts hidden; it arrives once the doors are open
 gsap.set(['.shubh', '.names .and', '.when', '.where'], { opacity: 0 });
@@ -254,8 +254,7 @@ let opened = false;
 $('#open-btn').addEventListener('click', () => {
   if (opened || !hero.renderer) return;
   opened = true;
-  sound.unlock();
-  sound.bell();
+  music.start();
   hero.requestTilt();
   // the captions fade, then the doors slide apart onto a close view of the haveli
   $('#gate').classList.add('opening');
