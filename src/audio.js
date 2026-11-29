@@ -1,7 +1,7 @@
 // The background song. It starts when the doors are opened (browsers only allow sound after a
 // tap), fades in gently, loops, pauses while the invitation is in the background, and can be
 // muted with the small button in the corner. If the file is missing, the invitation stays silent.
-export const SONG = '/audio/phulla-naam-sajanaa.mp3';
+export const SONG = '/audio/sunehra.mp3';
 const VOLUME = 0.55;
 
 export class Music {

@@ -4,3 +4,6 @@ dist/
 *.log
 # the full-size generated paintings (~90 MB); the site uses the compressed WebP cut from them in public/art
 art-src/*.png
+
+# the background song is licensed music: kept out of the public repo
+public/audio/*.mp3
