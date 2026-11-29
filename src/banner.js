@@ -19,9 +19,10 @@ export const CONTENT = {
   tag: '#HirviJeetGayi',
   save: 'Save the date',
   saveWhen: '25 & 26 January 2027 · Ujjain',
+  saveHow: 'Add to calendar',
 };
 
-const PIECES = ['tl2', 'tc', 'loop', 'tr2', 'cl', 'cc', 'cr', 'hl', 'hc', 'hr', 'bl', 'bc', 'br'];
+const PIECES = ['tl2', 'tc', 'loop', 'tr2', 'cl', 'cc', 'cr', 'hl', 'hc', 'hr', 'bl', 'bc', 'br', 'seal'];
 let images;
 export async function loadBannerArt() {
   if (!images) {
@@ -41,7 +42,7 @@ const SERIF = '"Cormorant Garamond", Georgia, serif';
 
 /** Set the words onto the silk (or, without a context, just measure how tall they are).
  *  `breaks` collects where each block of words ends: good places for the banner to pause. */
-function typeset(g, w, big, breaks = [], meta = {}) {
+function typeset(g, w, big, breaks = [], meta = {}, img = null) {
   let y = big ? 40 : 34;
   const cx = w / 2;
   const font = (style, size) => `${style} ${size}px ${SERIF}`;
@@ -101,46 +102,35 @@ function typeset(g, w, big, breaks = [], meta = {}) {
   text(CONTENT.family, big ? 38 : 33, 'italic 600', MAROON, big ? 46 : 40);
   gap(18);
   text(CONTENT.tag, big ? 14 : 13, '600', GOLD, 20, 2.4);
-  // the last thing on the silk: a button to put the days in the calendar (main.js lays a real
-  // link over it)
-  gap(big ? 34 : 30);
+  // the last thing on the silk: the wax seal from the doors, stamped here, and beneath it a
+  // line to save the date (main.js lays a real link over the whole of it)
+  gap(big ? 30 : 26);
   {
-    const bh = big ? 48 : 44, size = big ? 13.5 : 12.5, spacing = 2.4;
-    const label = CONTENT.save.toUpperCase();
-    const tw = measure(`600 ${size}px ${SERIF}`, spacing)(label);
-    const icon = 15, bw = Math.min(w, tw + icon + 10 + 2 * 24);
-    const x = cx - bw / 2;
-    meta.cta = { x, y, w: bw, h: bh };
-    if (g) {
-      const r = bh / 2;
-      const pill = (inset) => {
-        g.beginPath();
-        g.roundRect(x + inset, y + inset, bw - 2 * inset, bh - 2 * inset, r - inset);
-      };
+    const top = y, d = big ? 70 : 62;
+    if (g && img?.seal) {
       g.save();
-      g.shadowColor = 'rgba(60, 20, 10, .28)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
-      pill(0); g.fillStyle = MAROON; g.fill();
+      g.shadowColor = 'rgba(70, 25, 10, .35)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+      g.drawImage(img.seal, cx - d / 2, y, d, d * img.seal.height / img.seal.width);
       g.restore();
-      pill(3); g.strokeStyle = 'rgba(214, 170, 92, .85)'; g.lineWidth = 1; g.stroke();
-      // a small calendar leaf
-      const ix = cx - (tw + icon + 10) / 2, iy = y + bh / 2 - icon / 2 + 0.5;
-      g.strokeStyle = '#e3bd72'; g.lineWidth = 1.3;
-      g.beginPath(); g.roundRect(ix, iy + 1.5, icon, icon - 1.5, 2); g.stroke();
-      g.beginPath(); g.moveTo(ix, iy + 5.5); g.lineTo(ix + icon, iy + 5.5); g.stroke();
-      g.beginPath(); g.moveTo(ix + 4, iy); g.lineTo(ix + 4, iy + 3.5); g.moveTo(ix + icon - 4, iy); g.lineTo(ix + icon - 4, iy + 3.5); g.stroke();
-      g.fillStyle = '#e3bd72'; g.fillRect(ix + 3.5, iy + 8.5, 3, 3);
-      // the words
-      g.font = `600 ${size}px ${SERIF}`;
-      g.fillStyle = '#fbefdc';
-      g.letterSpacing = `${spacing}px`;
-      g.textAlign = 'left';
-      g.textBaseline = 'middle';
-      g.fillText(label, ix + icon + 10 + spacing / 2, y + bh / 2 + 1);
     }
-    y += bh;
+    y += d;
+    gap(10);
+    text(CONTENT.save, big ? 30 : 27, 'italic 600', MAROON, big ? 36 : 32);
+    gap(2);
+    text(CONTENT.saveWhen, big ? 15.5 : 14.5, 'italic 500', SEPIA, 22);
+    gap(10);
+    // a quiet, underlined call to add it, in the gold of the family headings
+    const size = big ? 12 : 11.5, spacing = 2.6, label = CONTENT.saveHow.toUpperCase();
+    const lw = measure(`600 ${size}px ${SERIF}`, spacing)(label) - spacing;
+    text(label, size, '600', GOLD, 18, spacing);
+    if (g) {
+      g.fillStyle = 'rgba(166, 120, 52, .75)';
+      g.fillRect(cx - lw / 2, y + 1, lw, 0.9);
+    }
+    y += 4;
+    const bw = Math.min(w, Math.max(lw, 170) + 24);
+    meta.cta = { x: cx - bw / 2, y: top - 4, w: bw, h: y - top + 10 };
   }
-  gap(10);
-  text(CONTENT.saveWhen, big ? 15.5 : 14.5, 'italic 500', SEPIA, 22);
   gap(big ? 44 : 38);
   return y;
 }
@@ -191,7 +181,7 @@ export function composeBanner(img, { width, k, big }) {
   const pad = big ? 22 : 10;
   const textW = clothW - 2 * (sideL + pad);
   const breaks = [], meta = {};
-  const textH = typeset(null, textW, big, breaks, meta);
+  const textH = typeset(null, textW, big, breaks, meta, img);
   const hemH = 110 * k, tileH = 391 * k;
   const Lmax = textH + hemH;                       // the whole length of silk, top to the bottom rod
   const scale = Math.min(2, 4096 / Lmax);          // canvas px per css px (kept within texture limits)
@@ -234,7 +224,7 @@ export function composeBanner(img, { width, k, big }) {
   }
   g.save();
   g.translate(sideL + pad, 0);
-  typeset(g, textW, big);
+  typeset(g, textW, big, [], {}, img);
   g.restore();
 
   // ---- the top rod: its two carved ends, the plain rod stretched between, the cord loop at the centre

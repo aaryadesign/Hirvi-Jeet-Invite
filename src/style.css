@@ -248,11 +248,11 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body.reading { touch-action: none; }
 /* a real link laid over the Save the date button painted on the banner (main.js moves it) */
 #save-date {
-  position: fixed; left: 0; top: 0; z-index: 4; border-radius: 999px; visibility: hidden;
+  position: fixed; left: 0; top: 0; z-index: 4; border-radius: 14px; visibility: hidden;
   -webkit-tap-highlight-color: transparent; transition: background .2s ease;
 }
 #save-date.on { visibility: visible; }
-#save-date:active { background: rgba(255, 236, 200, .16); }
+#save-date:active { background: rgba(166, 120, 52, .10); }
 #save-date:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
 #tap-hint.on { opacity: 1; transform: translate(-50%, 0); animation: breathe 2.8s ease-in-out .8s infinite; }
 @keyframes breathe { 50% { opacity: .55; } }
