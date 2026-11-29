@@ -57,7 +57,7 @@ function layoutInvite() {
   hero.setInviteBox(top / innerHeight, bottom / innerHeight);
   // the celebrations' words sit in the upper part, always above the tallest vignette
   if (hero.eventInfo) $('#events').style.setProperty('--ev-bottom', `${(1 - hero.eventInfo.top + 0.035) * innerHeight}px`);
-  const ev = document.querySelector('.ev');
+  const ev = document.querySelector('.ev:not(.low)');
   if (ev) hero.setEventBox(ev.querySelector('.ev-name').getBoundingClientRect().top / innerHeight, ev.querySelector('.ev-day').getBoundingClientRect().bottom / innerHeight);
 }
 addEventListener('resize', () => {
@@ -111,7 +111,7 @@ function moveTo(i) {
   reader.on = false;
   document.body.classList.remove('reading');
   leaving();
-  moving = gsap.to(state, { v: STOPS[i], len: 0, duration: Math.min(5, 1.6 + d * 1.25), ease: 'sine.inOut', onUpdate: apply, onComplete: arrived });
+  moving = gsap.to(state, { v: STOPS[i], len: 0, duration: i === STOPS.length - 1 ? 2.8 : Math.min(5, 1.6 + d * 1.25), ease: 'sine.inOut', onUpdate: apply, onComplete: arrived });
 }
 // how much silk fits on the screen at once; the banner first opens to the end of the last
 // family whose names fit, then reads on by itself
@@ -126,7 +126,7 @@ function planBanner(art) {
 // ---- the banner reads itself out. Once lowered, it opens and then keeps unrolling, slowly
 // enough to read. Holding a finger (or the mouse) on the screen stops it; letting go starts it
 // again. A swipe or the wheel moves it along faster, and a tap glides it on by most of a screen.
-const READ_SPEED = 24, OPEN_SPEED = 230;   // css px a second
+const READ_SPEED = 24, OPEN_SPEED = 300;   // css px a second
 const reader = { on: false, held: false, speed: 0, vel: 0, quietUntil: 0, lastY: 0, lastT: 0, moved: 0, downT: 0 };
 function startReading() {
   document.body.classList.add('reading');   // the finger moves the silk, not the page
@@ -152,7 +152,7 @@ gsap.ticker.add((time, deltaMs) => {
       // someone has moved it back to the top themselves, it reads from there)
       if (len >= bnOpen - 1) reader.opened = true;
       const target = reader.opened ? READ_SPEED : READ_SPEED + (OPEN_SPEED - READ_SPEED) * (1 - smooth(bnOpen * 0.5, bnOpen, len));
-      reader.speed += (target - reader.speed) * Math.min(1, dt * 2.2);
+      reader.speed += (target - reader.speed) * Math.min(1, dt * (reader.opened ? 2.2 : 3.5));
       len += reader.speed * dt;
     }
   }
