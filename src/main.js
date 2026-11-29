@@ -58,7 +58,7 @@ function layoutInvite() {
   // the celebrations' words sit in the upper part, always above the tallest vignette
   if (hero.eventInfo) $('#events').style.setProperty('--ev-bottom', `${(1 - hero.eventInfo.top + 0.035) * innerHeight}px`);
   const ev = document.querySelector('.ev');
-  if (ev) hero.setEventBox(ev.querySelector('.ev-day').getBoundingClientRect().top / innerHeight, ev.querySelector('.ev-theme').getBoundingClientRect().bottom / innerHeight);
+  if (ev) hero.setEventBox(ev.querySelector('.ev-name').getBoundingClientRect().top / innerHeight, ev.querySelector('.ev-day').getBoundingClientRect().bottom / innerHeight);
 }
 addEventListener('resize', () => {
   VW = innerWidth; VH = innerHeight;
@@ -194,9 +194,8 @@ let inviteShown = false;
 // ---- the celebrations: each one's words write themselves in when we stop in front of it
 const evTimelines = [...document.querySelectorAll('.ev')].map((el) => gsap.timeline({ paused: true })
   .set(el, { visibility: 'visible' })
-  .to(el.querySelector('.ev-day'), { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', startAt: { y: 8 } }, 0)
-  .to(el.querySelector('.ev-name'), { '--wipe': '0%', duration: 1.3, ease: 'power1.inOut' }, 0.25)
-  .to(el.querySelector('.ev-theme'), { opacity: 1, y: 0, duration: 1, ease: 'power2.out', startAt: { y: 6 } }, 1.0));
+  .to(el.querySelector('.ev-name'), { '--wipe': '0%', duration: 1.3, ease: 'power1.inOut' }, 0)
+  .to(el.querySelector('.ev-day'), { opacity: 1, y: 0, duration: 1, ease: 'power2.out', startAt: { y: 6 } }, 0.9));
 let evShown = -1;
 
 // ---- the venue: its words arrive in the sky once the palace has settled in
