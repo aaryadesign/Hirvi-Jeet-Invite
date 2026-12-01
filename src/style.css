@@ -210,41 +210,38 @@ body.opened #content { visibility: visible; }
   padding: .12em .5em .3em; margin-left: -.5em; margin-right: -.5em; margin-bottom: -.3em;
 }
 .vn-addr { margin-top: clamp(10px, 1.8svh, 16px); font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.4; color: var(--sepia); }
-/* a quiet engraved button: ivory, a fine gold double rule, Google's pin so it's recognised at once */
-.vn-cta {
-  margin-top: clamp(18px, 3svh, 28px); pointer-events: auto; position: relative;
-  display: inline-flex; align-items: center; gap: 11px;
-  min-height: 48px; padding: 0 20px 0 17px; border-radius: 3px;
-  background: rgba(255, 249, 240, .9); color: var(--maroon); text-decoration: none;
-  border: 1px solid rgba(166, 120, 52, .7);
-  box-shadow: inset 0 0 0 3px rgba(255, 249, 240, .9), inset 0 0 0 4px rgba(166, 120, 52, .35), 0 6px 18px rgba(74, 44, 28, .12);
-  text-shadow: none;
-  transition: transform .35s ease, box-shadow .35s ease, background-color .35s ease;
+/* Get directions and Add to calendar share one button: a maroon cartouche with pointed ends,
+   edged in gold with a fine gold line inside, lettered in ivory small capitals */
+.vn-cta, .sv-cta {
+  --tip: 16px;
+  margin-top: clamp(18px, 3svh, 26px); pointer-events: auto; position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 40px; text-decoration: none; text-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(70, 20, 10, .28));
+  transition: transform .3s ease, filter .3s ease;
 }
-.vn-gmaps { width: 15px; height: 21px; flex: none; }
-/* add to calendar: written into the sky like the rest, under the banner's gold ornament, not a button */
-.sv-cta {
-  margin-top: clamp(12px, 2svh, 18px); padding: 6px 18px 8px;
-  display: inline-flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.8svh, 14px);
-  color: var(--maroon); text-decoration: none; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+.vn-cta::before, .sv-cta::before, .vn-cta::after, .sv-cta::after {
+  content: ''; position: absolute;
+  clip-path: polygon(var(--tip) 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, var(--tip) 100%, 0 50%);
 }
-.sv-orn { position: relative; width: 104px; height: 9px; background: linear-gradient(90deg, rgba(166, 120, 52, 0), rgba(166, 120, 52, .85) 36%, rgba(166, 120, 52, 0) 45%, rgba(166, 120, 52, 0) 55%, rgba(166, 120, 52, .85) 64%, rgba(166, 120, 52, 0)) center / 100% 1.2px no-repeat; }
-.sv-orn::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; background: #a67834; transform: translate(-50%, -50%) rotate(45deg); }
-.sv-cta-text {
-  font-style: italic; font-weight: 600; font-size: 23px; line-height: 1.2;
-  padding-bottom: 3px; background: linear-gradient(rgba(166, 120, 52, .8), rgba(166, 120, 52, .8)) 0 100% / 100% 1px no-repeat;
-  transition: background-size .3s ease, color .3s ease;
+.vn-cta::before, .sv-cta::before { inset: 0; background: linear-gradient(#c9a45a, #a67834); }
+.vn-cta::after, .sv-cta::after {
+  --tip: 15px; inset: 1.5px; background: #6a1424;
+  box-shadow: inset 0 0 0 2.5px #6a1424, inset 0 0 0 3.5px rgba(214, 170, 92, .9);
+  transition: background-color .3s ease;
 }
-.sv-cta:hover .sv-cta-text, .sv-cta:focus-visible .sv-cta-text { color: #8a1c30; background-size: 100% 1.6px; }
-.sv-cta:active .sv-cta-text { color: #4e0e1b; }
-.sv-cta:focus-visible { outline: 2px solid var(--marigold); outline-offset: 4px; border-radius: 6px; }
+.vn-cta-text, .sv-cta-text {
+  position: relative; z-index: 1;
+  font-weight: 600; font-size: 14px; line-height: 1; letter-spacing: .2em; padding-left: .2em;
+  text-transform: uppercase; color: #f6e5c4; white-space: nowrap;
+}
+.vn-cta:hover, .sv-cta:hover, .vn-cta:focus-visible, .sv-cta:focus-visible { transform: translateY(-1px); filter: drop-shadow(0 7px 14px rgba(70, 20, 10, .32)); }
+.vn-cta:hover::after, .sv-cta:hover::after, .vn-cta:focus-visible::after, .sv-cta:focus-visible::after { background-color: #7a1a2c; }
+.vn-cta:active, .sv-cta:active { transform: translateY(0); }
+.vn-cta:active::after, .sv-cta:active::after { background-color: #561020; }
+.vn-cta:focus-visible, .sv-cta:focus-visible { outline: 2px solid var(--marigold); outline-offset: 4px; }
 .sv-when { white-space: nowrap; } /* the dates stay on one line (main.js fits the size) */
-.vn-cta-text { font-weight: 600; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; padding-left: .1em; }
-.vn-cta-arrow { width: 16px; height: 16px; flex: none; color: rgba(166, 120, 52, 1); transition: transform .35s ease; }
-.vn-cta:hover, .vn-cta:focus-visible { background: rgba(255, 251, 245, .98); transform: translateY(-1px); box-shadow: inset 0 0 0 3px rgba(255, 251, 245, .98), inset 0 0 0 4px rgba(166, 120, 52, .45), 0 10px 24px rgba(74, 44, 28, .16); }
-.vn-cta:hover .vn-cta-arrow, .vn-cta:focus-visible .vn-cta-arrow { transform: translateX(3px); }
-.vn-cta:active { transform: translateY(0); }
-.vn-cta:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
 
 /* ---------- 5 · the closing banner is drawn in the scene; its words are here for screen readers ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
