@@ -250,44 +250,42 @@ body.opened #content { visibility: visible; }
 
 /* ---------- tap to continue, and a way back ---------- */
 body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* the hint is written into the scene like the rest of the words; back and sound are small
+   glass droplets that let the painting show through. By night (body.dark) they turn ivory. */
 #tap-hint {
-  position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 5; transform: translate(-50%, 6px);
-  padding: 7px 16px 8px; border-radius: 999px; pointer-events: none;
-  font: 600 11.5px var(--serif); text-transform: uppercase; letter-spacing: .22em; color: var(--maroon);
-  background: rgba(255, 249, 240, .78); box-shadow: 0 4px 14px rgba(40, 20, 10, .14);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  opacity: 0; transition: opacity .6s ease, transform .6s ease;
+  position: fixed; left: 50%; bottom: max(26px, calc(env(safe-area-inset-bottom) + 6px)); z-index: 5; transform: translate(-50%, 6px);
+  padding: 4px 12px; pointer-events: none; white-space: nowrap;
+  font: italic 600 16px var(--serif); letter-spacing: .02em; color: #5c1020;
+  text-shadow: 0 0 10px rgba(255, 240, 222, .95), 0 0 22px rgba(255, 236, 214, .8);
+  opacity: 0; transition: opacity .6s ease, transform .6s ease, color .6s ease;
 }
-#tap-hint { white-space: nowrap; }
-#tap-hint.long { letter-spacing: .12em; padding-left: 14px; padding-right: 14px; }
+#tap-hint.long { font-size: 15px; }
 body.reading { touch-action: none; }
 #tap-hint.on { opacity: 1; transform: translate(-50%, 0); animation: breathe 2.8s ease-in-out .8s infinite; }
 @keyframes breathe { 50% { opacity: .55; } }
-#back-btn {
-  position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5;
-  width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(166, 120, 52, .45); cursor: pointer;
-  display: grid; place-items: center; color: var(--maroon);
-  background: rgba(255, 249, 240, .78); box-shadow: 0 4px 14px rgba(40, 20, 10, .14);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  opacity: 0; pointer-events: none; transition: opacity .5s ease;
+#back-btn, #music-btn {
+  position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5;
+  width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: #5c1020;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .5), rgba(255, 250, 242, .12) 55%, rgba(255, 250, 242, .06));
+  border: 1px solid rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 -2px 6px rgba(255, 255, 255, .18), 0 4px 12px rgba(40, 20, 10, .14);
+  opacity: 0; pointer-events: none; transition: opacity .5s ease, color .6s ease;
 }
-#back-btn svg { width: 16px; height: 16px; }
-#music-btn {
-  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 5;
-  width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(166, 120, 52, .45); cursor: pointer;
-  display: grid; place-items: center; color: var(--maroon);
-  background: rgba(255, 249, 240, .78); box-shadow: 0 4px 14px rgba(40, 20, 10, .14);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  opacity: 0; pointer-events: none; transition: opacity .8s ease;
-}
-#music-btn svg { width: 16px; height: 16px; }
+#back-btn { left: max(14px, env(safe-area-inset-left)); }
+#music-btn { right: max(14px, env(safe-area-inset-right)); transition: opacity .8s ease, color .6s ease; }
+#back-btn svg, #music-btn svg { width: 16px; height: 16px; }
+#back-btn:active, #music-btn:active { transform: scale(.94); }
+body.dark #tap-hint { color: #fbefdc; text-shadow: 0 0 2px rgba(30, 20, 50, .9), 0 0 12px rgba(30, 20, 50, .8), 0 0 26px rgba(30, 20, 50, .55); }
+body.dark #back-btn, body.dark #music-btn { color: #fbefdc; }
 #music-btn .slash { opacity: 0; transition: opacity .3s ease; }
 #music-btn.muted .slash { opacity: 1; }
-#music-btn.muted { color: rgba(106, 20, 36, .6); }
+#music-btn.muted { color: rgba(92, 16, 32, .6); }
+body.dark #music-btn.muted { color: rgba(251, 239, 220, .6); }
 #music-btn.on { opacity: 1; pointer-events: auto; }
-#music-btn:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
 #back-btn.on { opacity: 1; pointer-events: auto; }
-#back-btn:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+#back-btn:focus-visible, #music-btn:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .gate-hint, #loader span, #tap-hint.on { animation: none; }

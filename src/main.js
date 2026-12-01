@@ -319,6 +319,9 @@ gsap.ticker.add(() => {
     if (here >= 0) evTimelines[here].timeScale(1).play();
     evShown = here;
   }
+  // the hint and the two small buttons turn ivory once night has fallen
+  const dark = hero.night > 0.5;
+  if (dark !== document.body.classList.contains('dark')) document.body.classList.toggle('dark', dark);
   const heroText = 1 - smooth(0.0, 0.16, e);
   const hero$ = $('#hero');
   hero$.style.opacity = heroText;
