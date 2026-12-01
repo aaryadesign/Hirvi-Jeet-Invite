@@ -3,7 +3,8 @@
   --maroon: #6a1424;
   --sepia: #4a2c1c;
   --marigold: #b4521a;
-  --script: 'Parisienne', cursive;
+  --script: 'Pinyon Script', cursive; /* titles: a formal copperplate, as on an engraved card */
+  --amp: 'Parisienne', cursive;      /* the ampersands keep a rounder, more legible hand */
   --serif: 'Cormorant Garamond', Georgia, serif;
   --deva: 'Yatra One', serif;
 }
@@ -96,7 +97,7 @@ body.opened #content { visibility: visible; }
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   padding: .12em .5em .4em; margin: -.12em -.5em -.4em;
 }
-.names .and { display: block; font-size: min(10vw, 5.4svh, 52px); line-height: .9; color: var(--marigold); transform: translateX(var(--ink, 0px)); }
+.names .and { display: block; font-family: var(--amp); font-size: min(10vw, 5.4svh, 52px); line-height: .9; color: var(--marigold); transform: translateX(var(--ink, 0px)); }
 
 
 
@@ -141,7 +142,7 @@ body.opened #content { visibility: visible; }
   padding: .12em .5em .3em; margin: -.12em -.5em -.3em;
 }
 .inv-parents { margin-top: 2px; font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.35; color: var(--sepia); }
-.inv-and { margin-top: clamp(8px, 1.8svh, 18px); font-family: var(--script); font-size: min(9vw, 4.6svh, 44px); line-height: 1; color: var(--marigold); }
+.inv-and { margin-top: clamp(8px, 1.8svh, 18px); font-family: var(--amp); font-size: min(9vw, 4.6svh, 44px); line-height: 1; color: var(--marigold); }
 .inv-close {
   margin-top: clamp(16px, 3.2svh, 30px);
   font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.35; color: var(--sepia);
@@ -241,6 +242,7 @@ body.opened #content { visibility: visible; }
 .vn-cta:active, .sv-cta:active { transform: translateY(0); }
 .vn-cta:active::after, .sv-cta:active::after { background-color: #561020; }
 .vn-cta:focus-visible, .sv-cta:focus-visible { outline: 2px solid var(--marigold); outline-offset: 4px; }
+.sv-when .amp { font-family: var(--amp); }
 .sv-when { white-space: nowrap; } /* the dates stay on one line (main.js fits the size) */
 
 /* ---------- 5 · the closing banner is drawn in the scene; its words are here for screen readers ---------- */

@@ -31,7 +31,8 @@ function centreInk() {
     const cs = getComputedStyle(el);
     ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const room = Math.min(innerWidth, 720) - 48;
-    const w = ruler.measureText(el.textContent.trim()).width;
+    const m = ruler.measureText(el.textContent.trim());
+    const w = Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight); // swashes included
     if (w > room) el.style.fontSize = `${(parseFloat(cs.fontSize) * room / w).toFixed(1)}px`;
   });
   document.querySelectorAll('.names .name, .names .and, .inv-name, .ev-name, .vn-name').forEach((el) => {
@@ -300,7 +301,7 @@ const venueTl = wordsIn('#venue');
 let venueShown = false;
 
 // ---- save the date: the venue's words give way to the days, and a way to put them in the calendar
-$('#save .sv-when').textContent = SAVE_COPY.when;
+$('#save .sv-when').innerHTML = SAVE_COPY.when.replace('&', '<span class="amp">&amp;</span>');
 $('#save .sv-what').innerHTML = SAVE_COPY.what;
 setUpSaveDate($('#sv-cta'));
 const saveTl = wordsIn('#save');
@@ -338,7 +339,7 @@ gsap.ticker.add(() => {
 
 // ---------------------------------------------------------------- boot
 async function boot() {
-  const fonts = ['80px "Parisienne"', '20px "Yatra One"', '500 16px "Cormorant Garamond"', '600 16px "Cormorant Garamond"', 'italic 500 19px "Cormorant Garamond"', 'italic 600 36px "Cormorant Garamond"'];
+  const fonts = ['80px "Parisienne"', '80px "Pinyon Script"', '20px "Yatra One"', '500 16px "Cormorant Garamond"', '600 16px "Cormorant Garamond"', 'italic 500 19px "Cormorant Garamond"', 'italic 600 36px "Cormorant Garamond"'];
   await Promise.all([
     hero.load(),
     Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]),
