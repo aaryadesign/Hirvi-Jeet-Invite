@@ -8,6 +8,6 @@ const VERSIONS = {
   reception: ['reception'],
   evening: ['sangeet', 'reception', 'pheras'],
 };
-const path = location.pathname.replace(/\/+$/, '').toLowerCase();
+const path = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '').toLowerCase();
 export const VERSION = path === '/reception' ? 'reception' : path === '/evening' ? 'evening' : 'all';
 export const EVENTS = VERSIONS[VERSION];

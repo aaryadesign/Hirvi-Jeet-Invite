@@ -295,7 +295,7 @@ const wordsIn = (id) => gsap.timeline({ paused: true })
   .set(id, { visibility: 'visible' })
   .to(`${id} .vn-lead`, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', startAt: { y: 8 } }, 0)
   .to(`${id} .vn-name`, { '--wipe': '0%', duration: 1.4, ease: 'power1.inOut' }, 0.25)
-  .to([`${id} .vn-addr`, `${id} .vn-cta`], { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: 'power2.out', startAt: { y: 6 } }, 1.1);
+  .to([`${id} .vn-addr`, `${id} .vn-cta, ${id} .sv-cta`], { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: 'power2.out', startAt: { y: 6 } }, 1.1);
 const venueTl = wordsIn('#venue');
 let venueShown = false;
 

@@ -1,8 +1,8 @@
 {
   "rewrites": [
-    { "source": "/reception", "destination": "/index.html" },
-    { "source": "/reception/", "destination": "/index.html" },
-    { "source": "/evening", "destination": "/index.html" },
-    { "source": "/evening/", "destination": "/index.html" }
+    { "source": "/reception", "destination": "/reception.html" },
+    { "source": "/reception/", "destination": "/reception.html" },
+    { "source": "/evening", "destination": "/evening.html" },
+    { "source": "/evening/", "destination": "/evening.html" }
   ]
 }
