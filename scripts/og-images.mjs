@@ -15,8 +15,8 @@ if (lead) await page.evaluate((lead, when) => {
   st.textContent = `.hero{padding-top:7svh!important}
   .shubh{font-size:26px!important}
   .names{display:flex;align-items:baseline;justify-content:center;gap:.22em;margin-top:2px!important}
-  .names .name{font-size:118px!important;transform:none!important}
-  .names .and{font-size:66px!important;transform:none!important}
+  .names .name{font-size:134px!important;transform:none!important}
+  .names .and{font-size:70px!important;transform:none!important}
   .og-lead{font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.2em;padding-left:.2em;color:var(--maroon);margin-top:16px;opacity:0;transition:opacity 1s}
   .when{font-size:20px!important;margin-top:12px!important}
   .where{font-size:24px!important}
@@ -27,5 +27,8 @@ if (lead) await page.evaluate((lead, when) => {
 await new Promise((r) => setTimeout(r, 9000));
 await page.evaluate(() => window.dispatchEvent(new Event('resize')));
 await new Promise((r) => setTimeout(r, 2500));
+// no falling petals in the still: one always seems to land on the words
+await page.evaluate(() => window.__hero?.petals?.forEach((set) => { if (set.im) set.im.visible = false; }));
+await new Promise((r) => setTimeout(r, 300));
 await page.screenshot({ path: out, type: out.endsWith('.jpg') ? 'jpeg' : 'png', quality: out.endsWith('.jpg') ? 82 : undefined });
 browser.close(); setTimeout(() => process.exit(0), 800);

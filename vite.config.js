@@ -26,7 +26,7 @@ const tags = (name, v) => `<!-- link-preview -->
   <meta property="og:url" content="${SITE}/${name}" />
   <meta property="og:title" content="${v.title}" />
   <meta property="og:description" content="${v.text}" />
-  <meta property="og:image" content="${SITE}/og/${name}.jpg" />
+  <meta property="og:image" content="${SITE}/og/${name}.jpg?v=2" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
