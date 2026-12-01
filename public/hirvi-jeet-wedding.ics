@@ -6,8 +6,8 @@ METHOD:PUBLISH
 X-WR-CALNAME:Hirvi & Jeet's Wedding
 X-WR-TIMEZONE:Asia/Kolkata
 BEGIN:VEVENT
-UID:hirvi-jeet-2027-1@hirvi-jeet-invite.vercel.app
-DTSTAMP:20261129T000000Z
+UID:hirvi-jeet-2027-ganesh@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
 DTSTART:20270125T043000Z
 DTEND:20270125T063000Z
 SUMMARY:Ganesh Pujan · Hirvi & Jeet's Wedding
@@ -16,8 +16,8 @@ DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: h
 URL:https://hirvi-jeet-invite.vercel.app
 END:VEVENT
 BEGIN:VEVENT
-UID:hirvi-jeet-2027-2@hirvi-jeet-invite.vercel.app
-DTSTAMP:20261129T000000Z
+UID:hirvi-jeet-2027-haldi@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
 DTSTART:20270125T083000Z
 DTEND:20270125T113000Z
 SUMMARY:Haldi · Hirvi & Jeet's Wedding
@@ -26,8 +26,8 @@ DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: h
 URL:https://hirvi-jeet-invite.vercel.app
 END:VEVENT
 BEGIN:VEVENT
-UID:hirvi-jeet-2027-3@hirvi-jeet-invite.vercel.app
-DTSTAMP:20261129T000000Z
+UID:hirvi-jeet-2027-sangeet@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
 DTSTART:20270125T140000Z
 DTEND:20270125T180000Z
 SUMMARY:Sangeet · Hirvi & Jeet's Wedding
@@ -36,8 +36,8 @@ DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: h
 URL:https://hirvi-jeet-invite.vercel.app
 END:VEVENT
 BEGIN:VEVENT
-UID:hirvi-jeet-2027-4@hirvi-jeet-invite.vercel.app
-DTSTAMP:20261129T000000Z
+UID:hirvi-jeet-2027-baraat@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
 DTSTART:20270126T053000Z
 DTEND:20270126T070000Z
 SUMMARY:Baraat Welcome · Hirvi & Jeet's Wedding
@@ -46,8 +46,8 @@ DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: h
 URL:https://hirvi-jeet-invite.vercel.app
 END:VEVENT
 BEGIN:VEVENT
-UID:hirvi-jeet-2027-5@hirvi-jeet-invite.vercel.app
-DTSTAMP:20261129T000000Z
+UID:hirvi-jeet-2027-reception@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
 DTSTART:20270126T070000Z
 DTEND:20270126T093000Z
 SUMMARY:Reception · Hirvi & Jeet's Wedding
@@ -56,8 +56,8 @@ DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: h
 URL:https://hirvi-jeet-invite.vercel.app
 END:VEVENT
 BEGIN:VEVENT
-UID:hirvi-jeet-2027-6@hirvi-jeet-invite.vercel.app
-DTSTAMP:20261129T000000Z
+UID:hirvi-jeet-2027-pheras@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
 DTSTART:20270126T113000Z
 DTEND:20270126T143000Z
 SUMMARY:Pheras · Hirvi & Jeet's Wedding

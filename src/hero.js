@@ -18,21 +18,27 @@ const FILES = ['backdrop', 'haveli', 'side', 'toran', 'flowers', 'petals', 'cour
 const MASKS = ['door-mask'];
 // ---- 3. the celebrations, as a timeline that travels to the right: every celebration has its own
 // painted setting at its own hour, and its own light, shadow and petals
-export const EVENTS = ['ganesh', 'haldi', 'sangeet', 'baraat', 'reception', 'pheras'];
+import { EVENTS } from './version.js';   // which celebrations this version of the invitation shows
+export { EVENTS };
 const VIEW = 3;  // how far the camera stands from the vignettes
 // petal atlas cells by colour (4 x 4 sheet, numbered left→right, top→bottom)
 const ORANGE = [0, 5, 7, 12, 15], PINK = [1, 6, 9, 11, 14], YELLOW = [2, 4, 10, 13], RED = [3, 8];
 // tint: the light falling on the vignette; shadow: offset (in widths), stretch and strength;
 // glow: a pool of lamplight instead of a shadow (night); petals: which ones drift, or none
-const SCENES = [
-  { petals: [...ORANGE, ...PINK, ...YELLOW, ...RED] },                                                   // the courtyard
-  { tint: [1.0, 0.985, 0.95], shadow: [0.22, 1.35, 0.3], petals: [...ORANGE, ...YELLOW] },               // Ganesh Pujan, 10 am
-  { tint: [1.03, 1.0, 0.9], shadow: [0.04, 1.0, 0.36], petals: [...YELLOW, ...YELLOW, ...ORANGE] },       // Haldi, 2 pm
-  { tint: [0.62, 0.6, 0.78], glow: 1, petals: null, night: 1 },                                          // Sangeet, 7:30 pm
-  { tint: [1.02, 1.0, 0.97], shadow: [-0.1, 1.1, 0.32], petals: [...RED, ...RED, ...ORANGE] },            // Baraat, 11 am
-  { tint: [1.0, 0.98, 0.96], shadow: [0.05, 1.0, 0.28], petals: [...PINK, ...PINK] },                     // Reception, 12:30 pm
-  { tint: [1.04, 0.87, 0.76], shadow: [-0.32, 1.7, 0.26], petals: [...RED, ...PINK, ...ORANGE] },         // Pheras, 5 pm
-];
+const SCENE = {
+  ganesh: { tint: [1.0, 0.985, 0.95], shadow: [0.22, 1.35, 0.3], petals: [...ORANGE, ...YELLOW] },               // 10 am
+  haldi: { tint: [1.03, 1.0, 0.9], shadow: [0.04, 1.0, 0.36], petals: [...YELLOW, ...YELLOW, ...ORANGE] },        // 2 pm
+  sangeet: { tint: [0.62, 0.6, 0.78], glow: 1, petals: null, night: 1 },                                           // 7:30 pm
+  baraat: { tint: [1.02, 1.0, 0.97], shadow: [-0.1, 1.1, 0.32], petals: [...RED, ...RED, ...ORANGE] },             // 11 am
+  reception: { tint: [1.0, 0.98, 0.96], shadow: [0.05, 1.0, 0.28], petals: [...PINK, ...PINK] },                   // 12:30 pm
+  pheras: { tint: [1.04, 0.87, 0.76], shadow: [-0.32, 1.7, 0.26], petals: [...RED, ...PINK, ...ORANGE] },          // 5 pm
+};
+// the stops in order: the courtyard, then this version's celebrations
+const SCENES = [{ petals: [...ORANGE, ...PINK, ...YELLOW, ...RED] }, ...EVENTS.map((n) => SCENE[n])];
+const NIGHT_AT = EVENTS.indexOf('sangeet') + 1;
+// the light of the hour we are walking into, washed over each change of scene
+const HOUR_LIGHT = { ganesh: 0xfff1d6, haldi: 0xffe08a, sangeet: 0x6f5aa0, baraat: 0xffc4a6, reception: 0xfff6ea, pheras: 0xffa866, venue: 0xffc98a };
+const VEIL = [...EVENTS, 'venue'].map((n) => HOUR_LIGHT[n]);   // the one celebration held after dark (0: none here)
 // the walk pauses at each stop: w = 0 the courtyard, w = k the k-th celebration
 const stair = (w) => { const f = Math.floor(w), g = clamp01((w - f - 0.08) / 0.84); return f + lerp(g, easeInOut(g), 0.7); };
 
@@ -837,10 +843,9 @@ export class Hero {
     }
     // and while the hour changes, a veil of that hour's light passes over everything
     {
-      const VEIL = [0xfff1d6, 0xffe08a, 0x6f5aa0, 0xffc4a6, 0xfff6ea, 0xffa866, 0xffc98a];
-      const f = sx - Math.floor(sx), from = Math.min(6, Math.floor(sx));
+      const f = sx - Math.floor(sx), from = Math.min(EVENTS.length, Math.floor(sx));
       this.veil.material.color.setHex(VEIL[from]);
-      this.veil.material.opacity = sx < 7 ? 0.24 * Math.sin(Math.PI * f) : 0;
+      this.veil.material.opacity = sx < EVENTS.length + 1 ? 0.24 * Math.sin(Math.PI * f) : 0;
       this.veil.visible = this.veil.material.opacity > 0.003;
     }
     // the arch, the ledge and its flames stay in the courtyard and slide away to the left
@@ -860,7 +865,7 @@ export class Hero {
     // the hour sets the petals: each celebration has its own, the night has fireflies instead
     const here = Math.round(sw);
     this.petalCells = this.dusk > 0.35 ? null : SCENES[here].petals;
-    const night = Math.max(clamp01(1 - Math.abs(sw - 3) * 1.4), smooth(0.4, 1, this.dusk) * 0.8);
+    const night = Math.max(NIGHT_AT ? clamp01(1 - Math.abs(sw - NIGHT_AT) * 1.4) : 0, smooth(0.4, 1, this.dusk) * 0.8);
     this.night = night;
     this.petals.forEach((set) => set.im.material.color.setRGB(lerp(1, 0.62, night), lerp(1, 0.6, night), lerp(1, 0.78, night)));
     this.tickFlies(dt, night);
@@ -964,18 +969,6 @@ export class Hero {
     // it hangs from the cord, swinging just a little
     group.rotation.z = Math.sin(t * 0.47) * 0.006 + Math.sin(t * 0.83 + 1.2) * 0.003;
     group.rotation.x = Math.sin(t * 0.61) * 0.012;
-    b.top0 = top0;
-  }
-
-  /** where a point on the silk is on the screen (css px), or null if it is still rolled up.
-   *  x: css px from the silk's left edge; s: css px down the silk from its top */
-  bannerPoint(x, s) {
-    const b = this.banner;
-    if (!b || !b.group.visible || s > b.len || b.top0 === undefined) return null;
-    const p = new THREE.Vector3(x - b.art.clothW / 2, -(b.top0 + s), 0);
-    b.group.updateMatrixWorld(true);
-    b.group.localToWorld(p).project(this.camera);
-    return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight };
   }
 }
 

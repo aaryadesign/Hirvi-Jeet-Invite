@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hirvi and Jeet//Wedding invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Hirvi & Jeet's Wedding
+X-WR-TIMEZONE:Asia/Kolkata
+BEGIN:VEVENT
+UID:hirvi-jeet-2027-sangeet@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
+DTSTART:20270125T140000Z
+DTEND:20270125T180000Z
+SUMMARY:Sangeet · Hirvi & Jeet's Wedding
+LOCATION:Varay Grande\, Mahavir Tapobhumi Square\, Indore Road\, Ujjain\, Madhya Pradesh
+DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: https://hirvi-jeet-invite.vercel.app/evening
+URL:https://hirvi-jeet-invite.vercel.app/evening
+END:VEVENT
+BEGIN:VEVENT
+UID:hirvi-jeet-2027-reception@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
+DTSTART:20270126T070000Z
+DTEND:20270126T093000Z
+SUMMARY:Reception · Hirvi & Jeet's Wedding
+LOCATION:Varay Grande\, Mahavir Tapobhumi Square\, Indore Road\, Ujjain\, Madhya Pradesh
+DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: https://hirvi-jeet-invite.vercel.app/evening
+URL:https://hirvi-jeet-invite.vercel.app/evening
+END:VEVENT
+BEGIN:VEVENT
+UID:hirvi-jeet-2027-pheras@hirvi-jeet-invite.vercel.app
+DTSTAMP:20261202T000000Z
+DTSTART:20270126T113000Z
+DTEND:20270126T143000Z
+SUMMARY:Pheras · Hirvi & Jeet's Wedding
+LOCATION:Varay Grande\, Mahavir Tapobhumi Square\, Indore Road\, Ujjain\, Madhya Pradesh
+DESCRIPTION:Directions: https://maps.app.goo.gl/PijSTAWbsDKicdR77\nInvitation: https://hirvi-jeet-invite.vercel.app/evening
+URL:https://hirvi-jeet-invite.vercel.app/evening
+END:VEVENT
+END:VCALENDAR

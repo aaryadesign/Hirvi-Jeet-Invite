@@ -1,10 +1,13 @@
 import gsap from 'gsap';
 import { Hero, bannerTop, BANNER_FOOT } from './hero.js';
 import { Music } from './audio.js';
-import { setUpSaveDate } from './calendar.js';
+import { setUpSaveDate, SAVE_COPY } from './calendar.js';
+import { EVENTS } from './version.js';
 import { loadBannerArt, composeBanner, CONTENT } from './banner.js';
 
 const $ = (s) => document.querySelector(s);
+// this version's celebrations only (the link decides: see version.js)
+document.querySelectorAll('.ev[data-ev]').forEach((el) => { if (!EVENTS.includes(el.dataset.ev)) el.remove(); });
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const music = new Music(document.querySelector('#music-btn'));
@@ -23,7 +26,7 @@ const ruler = document.createElement('canvas').getContext('2d');
 function centreInk() {
   // a long celebration name (Baraat Welcome) stays on one line, a little smaller, so the words
   // under it keep clear of the painting
-  document.querySelectorAll('.ev-name').forEach((el) => {
+  document.querySelectorAll('.ev-name, .sv-when').forEach((el) => {
     el.style.fontSize = '';
     const cs = getComputedStyle(el);
     ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -74,13 +77,17 @@ addEventListener('resize', () => {
 // the light of the next hour sweeping in, nightfall, the banner unrolling), then the new section's
 // words write themselves in. Positions are measured in screen heights, the units the scenes were
 // laid out in: the walk to the courtyard, six celebrations 1.25 apart, the venue, then nightfall.
-const COURT_AT = 0.05, COURT_LEN = 1.85, EVENTS_AT = 2.7, EVENT_LEN = 1.25, VENUE_AT = 10.75, VENUE_LEN = 1.5;
-const DUSK_AT = 12.6, DUSK_LEN = 1.0, BANNER_AT = 13.25, BANNER_DROP = 0.55, BANNER_REST = 0.2;
+const N = EVENTS.length;
+const COURT_AT = 0.05, COURT_LEN = 1.85, EVENTS_AT = 2.7, EVENT_LEN = 1.25;
+const VENUE_AT = EVENTS_AT + N * EVENT_LEN + 0.55, VENUE_LEN = 1.5;
+const VENUE_STOP = VENUE_AT + VENUE_LEN, SAVE_STOP = VENUE_STOP + 0.5;
+const DUSK_AT = SAVE_STOP + 0.35, DUSK_LEN = 1.0, BANNER_AT = DUSK_AT + 0.65, BANNER_DROP = 0.55, BANNER_REST = 0.2;
 const STOPS = [
   0,                                                        // the haveli, with the names
   2.0,                                                      // the courtyard invitation
-  ...[1, 2, 3, 4, 5, 6].map((k) => EVENTS_AT + k * EVENT_LEN), // the six celebrations
-  VENUE_AT + VENUE_LEN,                                     // the venue
+  ...EVENTS.map((_, k) => EVENTS_AT + (k + 1) * EVENT_LEN),  // this version's celebrations
+  VENUE_STOP,                                               // the venue
+  SAVE_STOP,                                                // save the date, still at the palace
   BANNER_AT + BANNER_DROP + BANNER_REST,                    // night, and the banner lowered in, rolled
 ];
 let VW = innerWidth, VH = innerHeight;
@@ -162,22 +169,6 @@ gsap.ticker.add((time, deltaMs) => {
   const done = len >= bnLmax - 0.5;
   if (done && hint.classList.contains('on')) hint.classList.remove('on');
   else if (!done && !hint.classList.contains('on') && now > reader.hintAt) hint.classList.add('on');
-});
-// the Save the date link follows the button painted at the end of the silk
-const saveDate = $('#save-date');
-setUpSaveDate(saveDate);
-gsap.ticker.add(() => {
-  const c = bnArt?.cta;
-  const a = c && stop === STOPS.length - 1 && !moving && state.len >= c.y + c.h + 6 ? hero.bannerPoint(c.x, c.y) : null;
-  const b = a && hero.bannerPoint(c.x + c.w, c.y + c.h);
-  const show = !!(a && b && b.y < innerHeight - 8);
-  saveDate.classList.toggle('on', show);
-  if (show) {
-    const pad = 6;
-    saveDate.style.transform = `translate(${(a.x - pad).toFixed(1)}px, ${(a.y - pad).toFixed(1)}px)`;
-    saveDate.style.width = `${(b.x - a.x + 2 * pad).toFixed(1)}px`;
-    saveDate.style.height = `${(b.y - a.y + 2 * pad).toFixed(1)}px`;
-  }
 });
 const fine = matchMedia('(pointer: fine)').matches;
 function showReadHint() {
@@ -300,12 +291,20 @@ const evTimelines = [...document.querySelectorAll('.ev')].map((el) => gsap.timel
 let evShown = -1;
 
 // ---- the venue: its words arrive in the sky once the palace has settled in
-const venueTl = gsap.timeline({ paused: true })
-  .set('#venue', { visibility: 'visible' })
-  .to('.vn-lead', { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', startAt: { y: 8 } }, 0)
-  .to('.vn-name', { '--wipe': '0%', duration: 1.4, ease: 'power1.inOut' }, 0.25)
-  .to(['.vn-addr', '.vn-cta'], { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: 'power2.out', startAt: { y: 6 } }, 1.1);
+const wordsIn = (id) => gsap.timeline({ paused: true })
+  .set(id, { visibility: 'visible' })
+  .to(`${id} .vn-lead`, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', startAt: { y: 8 } }, 0)
+  .to(`${id} .vn-name`, { '--wipe': '0%', duration: 1.4, ease: 'power1.inOut' }, 0.25)
+  .to([`${id} .vn-addr`, `${id} .vn-cta`], { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: 'power2.out', startAt: { y: 6 } }, 1.1);
+const venueTl = wordsIn('#venue');
 let venueShown = false;
+
+// ---- save the date: the venue's words give way to the days, and a way to put them in the calendar
+$('#save .sv-when').textContent = SAVE_COPY.when;
+$('#save .sv-what').innerHTML = SAVE_COPY.what;
+setUpSaveDate($('#sv-cta'));
+const saveTl = wordsIn('#save');
+let saveShown = false;
 
 
 // DOM text follows the camera (hero.travel is already eased), not the raw scroll
@@ -324,9 +323,14 @@ gsap.ticker.add(() => {
   hero$.style.opacity = heroText;
   hero$.style.transform = `translateY(${(-24 * (1 - heroText)).toFixed(1)}px)`;
   hero$.style.visibility = heroText > 0 ? 'visible' : 'hidden';
-  const atVenue = hero.venue > 0.92 && hero.dusk < 0.06;
+  // the venue's words, then (one tap on, at the same palace) the save the date
+  const near = (at) => Math.abs(state.v - at) < 0.12;
+  const atVenue = hero.venue > 0.92 && near(VENUE_STOP);
   if (!venueShown && atVenue) { venueShown = true; venueTl.timeScale(1).play(); }
-  else if (venueShown && (hero.venue < 0.8 || hero.dusk > 0.1)) { venueShown = false; venueTl.timeScale(2.6).reverse(); }
+  else if (venueShown && !atVenue) { venueShown = false; venueTl.timeScale(2.6).reverse(); }
+  const atSave = hero.venue > 0.92 && near(SAVE_STOP);
+  if (!saveShown && atSave) { saveShown = true; saveTl.timeScale(1).play(); }
+  else if (saveShown && !atSave) { saveShown = false; saveTl.timeScale(2.6).reverse(); }
   const inCourt = e > 0.95 && w < 0.12;
   if (!inviteShown && inCourt) { inviteShown = true; invite.timeScale(1).play(); }
   else if (inviteShown && (e < 0.8 || w > 0.15)) { inviteShown = false; invite.timeScale(2.4).reverse(); }
