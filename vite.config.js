@@ -8,13 +8,13 @@ const SITE = 'https://hirvi-jeet-invite.vercel.app';
 const VERSIONS = {
   reception: {
     title: 'Hirvi & Jeet · Reception Invitation',
-    text: 'Together with their families, Hirvi & Jeet invite you to their wedding reception · Tuesday, 26 January 2027, 12:30 PM · Varay Grande, Ujjain',
-    alt: 'Hirvi & Jeet invite you to their wedding reception',
+    text: 'Together with their families, Hirvi & Jeet invites you to their wedding reception · Tuesday, 26 January 2027, 12:30 PM · Varay Grande, Ujjain',
+    alt: 'Hirvi & Jeet invites you to their wedding reception',
   },
   evening: {
     title: 'Hirvi & Jeet · Sangeet, Reception & Pheras',
-    text: 'Together with their families, Hirvi & Jeet invite you to the Sangeet, Reception & Pheras · 25 & 26 January 2027 · Varay Grande, Ujjain',
-    alt: 'Hirvi & Jeet invite you to the Sangeet, Reception & Pheras',
+    text: 'Together with their families, Hirvi & Jeet invites you to the Sangeet, Reception & Pheras · 25 & 26 January 2027 · Varay Grande, Ujjain',
+    alt: 'Hirvi & Jeet invites you to the Sangeet, Reception & Pheras',
   },
 };
 
@@ -26,7 +26,7 @@ const tags = (name, v) => `<!-- link-preview -->
   <meta property="og:url" content="${SITE}/${name}" />
   <meta property="og:title" content="${v.title}" />
   <meta property="og:description" content="${v.text}" />
-  <meta property="og:image" content="${SITE}/og/${name}.jpg?v=2" />
+  <meta property="og:image" content="${SITE}/og/${name}.jpg?v=3" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
