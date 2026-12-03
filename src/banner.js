@@ -7,7 +7,7 @@ export const CONTENT = {
   head: ['We can’t wait to', 'celebrate with you all'],
   groups: [
     ['In loving memory & blessings of', ['Lt. Mr. Suresh Ji BabaBhai Shah', 'Lt. Mrs. Bharti Ji – Lt. Mr. Vikram Ji Shah', 'Lt. Mr. Rajendra Ji BabaBhai Shah', 'Lt. Mr. Neeraj Ji Shah']],
-    ['With warm regards', ['Mrs. Pramoda Ji – Lt. Mr. Suresh Ji Shah', 'Mrs. Sheela Ji – Mr. Bharat Ji Shah', 'Mrs. Rita Ji – Lt. Mr. Rajendra Ji Shah', 'Mrs. Dinita Ji – Mr. Harshad Ji Shah', 'Mrs. Dewal Ji – Mr. Neelesh Ji Shah']],
+    ['With warm regards', ['Mrs. Pramoda Ji – Lt. Mr. Suresh Ji Shah', 'Mrs. Sheela Ji – Mr. Bharat Ji Shah', 'Mrs. Rita Ji – Lt. Mr. Rajendra Ji Shah', 'Mrs. Dinita Ji – Mr. Harshad Ji Shah', 'Mrs. Deval Ji – Mr. Neelesh Ji Shah']],
     ['Warmly welcoming you', ['Amit Jindal', 'Gajendra Kasliwal', 'Ashok Patel', 'Gyanchand Dhakad', 'Sachin Agrawal']],
     ['With warm anticipation', ['Mrs. Shreya Ji Neeraj Ji Shah', 'Mrs. Saloni – Yash Shah']],
     ['Maternal family', ['Mrs. Virbala Ji – Lt. Mr. PramodKumar Ji Shah', 'Hemal Ji, Aarya Ji', 'Shah Family, Ahmedabad']],

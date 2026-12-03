@@ -36,7 +36,7 @@ export const EVENTS = [
 
 export const BLESSINGS = [
   { title: 'In Loving Memory & Blessings of', names: ['Lt. Mr. Suresh Ji BabaBhai Shah', 'Lt. Mrs. Bharti Ji – Lt. Mr. Vikram Ji Shah', 'Lt. Mr. Rajendra Ji BabaBhai Shah', 'Lt. Mr. Neeraj Ji Shah'] },
-  { title: 'With Warm Regards', names: ['Mrs. Pramoda Ji – Lt. Mr. Suresh Ji Shah', 'Mrs. Sheela Ji – Mr. Bharat Ji Shah', 'Mrs. Rita Ji – Lt. Mr. Rajendra Ji Shah', 'Mrs. Dinita Ji – Mr. Harshad Ji Shah', 'Mrs. Dewal Ji – Mr. Neelesh Ji Shah'] },
+  { title: 'With Warm Regards', names: ['Mrs. Pramoda Ji – Lt. Mr. Suresh Ji Shah', 'Mrs. Sheela Ji – Mr. Bharat Ji Shah', 'Mrs. Rita Ji – Lt. Mr. Rajendra Ji Shah', 'Mrs. Dinita Ji – Mr. Harshad Ji Shah', 'Mrs. Deval Ji – Mr. Neelesh Ji Shah'] },
   { title: 'Warmly Welcoming You', names: ['Amit Jindal', 'Gajendra Kasliwal', 'Ashok Patel', 'Gyanchand Dhakad', 'Sachin Agrawal'] },
   { title: 'With Warm Anticipation', names: ['Mrs. Shreya Ji Neeraj Ji Shah', 'Mrs. Saloni – Yash Shah'] },
   { title: 'Maternal Family', names: ['Mrs. Virbala Ji – Lt. Mr. PramodKumar Ji Shah', 'Hemal Ji, Aarya Ji', 'Shah Family, Ahmedabad'] },

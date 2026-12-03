@@ -16,7 +16,7 @@ const V = {
     dates: '20270125T043000Z/20270126T143000Z',
     programme: ['Monday, 25 January', '10:00 AM  Ganesh Pujan', '2:00 PM  Haldi', '7:30 PM  Sangeet', '', 'Tuesday, 26 January', '11:00 AM  Baraat Welcome', '12:30 PM  Reception', '5:00 PM  Pheras'],
     when: '25 & 26 January',
-    what: 'From Ganesh Pujan to Pheras <br />2027 · Varay Grande, Ujjain',
+    what: 'From Ganesh Pujan to Pheras',
   },
   evening: {
     ics: '/hirvi-jeet-evening.ics',
@@ -25,7 +25,7 @@ const V = {
     dates: '20270125T140000Z/20270126T143000Z',
     programme: ['Monday, 25 January', '7:30 PM  Sangeet', '', 'Tuesday, 26 January', '12:30 PM  Reception', '5:00 PM  Pheras'],
     when: '25 & 26 January',
-    what: 'Sangeet, Reception &amp; Pheras <br />2027 · Varay Grande, Ujjain',
+    what: 'Sangeet, Reception &amp; Pheras',
   },
   reception: {
     ics: '/hirvi-jeet-reception.ics',
@@ -34,7 +34,7 @@ const V = {
     dates: '20270126T070000Z/20270126T093000Z',
     programme: ['Tuesday, 26 January', '12:30 PM to 3:00 PM  Reception'],
     when: '26 January',
-    what: 'Reception, 12:30 – 3:00 PM <br />2027 · Varay Grande, Ujjain',
+    what: 'Reception, 12:30 – 3:00 PM',
   },
 }[VERSION];
 

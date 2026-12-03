@@ -200,8 +200,8 @@ function arrived() {
   hint.textContent = 'Tap to continue';
   hint.classList.remove('long');
   reader.hintAt = Infinity;
-  // wait for the section's words to finish writing themselves in
-  const wait = stop === 1 ? 4200 : stop === 0 ? 400 : 2300;
+  // show it soon after the section settles (a little later on the invitation, which writes itself in)
+  const wait = stop === 1 ? 2600 : stop === 0 ? 400 : 800;
   hintTimer = setTimeout(() => {
     hint.classList.add('on');
     if (stop > 0) backBtn.classList.add('on');
