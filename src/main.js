@@ -67,6 +67,11 @@ function layoutInvite() {
 }
 addEventListener('resize', () => {
   VW = innerWidth; VH = innerHeight;
+  if (evScroll.on) {   // stay in front of the same celebration when the screen changes shape
+    const i = stop;
+    evScroll.h = evScroll.el.clientHeight;
+    evScroll.el.scrollTop = (i - EV_FIRST) * evScroll.h;
+  }
   layoutBanner();
   centreInk();
   measureText();
@@ -74,7 +79,7 @@ addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------- tap to continue
-// The invitation moves on a tap. Each tap plays the next transition (the walk through the doorway,
+// The invitation moves on a tap, except among the celebrations, which scroll (see below). Each tap plays the next transition (the walk through the doorway,
 // the light of the next hour sweeping in, nightfall, the banner unrolling), then the new section's
 // words write themselves in. Positions are measured in screen heights, the units the scenes were
 // laid out in: the walk to the courtyard, six celebrations 1.25 apart, the venue, then nightfall.
@@ -106,6 +111,7 @@ function next() { go(1); }
 function back() { go(-1); }
 function go(dir) {
   if (!ready) return;
+  if (evScroll.on && stepEvent(dir)) return;
   // a tap during a transition hurries it along rather than being lost
   if (moving) { moving.timeScale(2.6); return; }
   const atBanner = stop === STOPS.length - 1;
@@ -117,11 +123,94 @@ function go(dir) {
 function moveTo(i) {
   const d = Math.abs(STOPS[i] - state.v);
   stop = i;
+  leaveEvents();
   reader.on = false;
   document.body.classList.remove('reading');
   leaving();
   moving = gsap.to(state, { v: STOPS[i], len: 0, duration: i === STOPS.length - 1 ? 2.8 : Math.min(5, 1.6 + d * 1.25), ease: 'sine.inOut', onUpdate: apply, onComplete: arrived });
 }
+
+// ---- the celebrations scroll instead of tapping. While we stand among them an empty scrolling
+// layer lies over the scene, one screen tall for each, and its position moves the scene; so it has
+// the phone's own momentum. Scrolling on past the last one goes to the venue, and pulling down at
+// the first returns to the invitation. (With a single celebration there is nothing to scroll.)
+const EV_FIRST = 2, EV_LAST = 1 + N;     // where the celebrations sit in STOPS
+const evScroll = { el: $('#ev-scroll'), on: false, h: 1, startTop: 0, startY: null, wheelAt: 0, wheelSum: 0 };
+evScroll.el.innerHTML = '<i></i>'.repeat(N);
+const evMax = () => evScroll.el.scrollHeight - evScroll.el.clientHeight;
+const evAtEnd = (top = evScroll.el.scrollTop) => top >= evMax() - 3;
+function enterEvents() {
+  if (N < 2) return;
+  evScroll.el.classList.add('on');
+  evScroll.h = evScroll.el.clientHeight;
+  evScroll.el.scrollTop = (stop - EV_FIRST) * evScroll.h;
+  evScroll.wheelAt = performance.now(); evScroll.wheelSum = 0; evScroll.startY = null;
+  evScroll.on = true;
+}
+function leaveEvents() {
+  evScroll.on = false;
+  clearTimeout(evScroll.settle);
+  evScroll.el.classList.remove('on', 'free');
+}
+const scrollToEvent = (i) => evScroll.el.scrollTo({ top: (i - EV_FIRST) * evScroll.h, behavior: 'smooth' });
+/** One celebration along (the arrow keys, the back button); false at either end, to leave them. */
+function stepEvent(dir) {
+  const i = stop + dir;
+  if (i < EV_FIRST || i > EV_LAST) return false;
+  scrollToEvent(i);
+  return true;
+}
+function eventHint() { hint.textContent = stop === EV_LAST ? 'Tap to continue' : 'Scroll to continue'; }
+evScroll.el.addEventListener('scroll', () => {
+  if (!evScroll.on) return;
+  const at = Math.max(0, Math.min(N - 1, evScroll.el.scrollTop / evScroll.h));
+  state.v = STOPS[EV_FIRST] + at * EVENT_LEN;
+  stop = EV_FIRST + Math.round(at);
+  eventHint();
+  apply();
+}, { passive: true });
+// a fresh swipe that starts at either end, and pulls past it, leaves the celebrations
+evScroll.el.addEventListener('touchstart', (e) => {
+  evScroll.startY = e.touches.length === 1 ? e.touches[0].clientY : null;
+  evScroll.startTop = evScroll.el.scrollTop;
+}, { passive: true });
+evScroll.el.addEventListener('touchend', (e) => {
+  if (!evScroll.on || evScroll.startY === null) return;
+  const dy = e.changedTouches[0].clientY - evScroll.startY;
+  evScroll.startY = null;
+  if (dy < -50 && evAtEnd(evScroll.startTop)) moveTo(EV_LAST + 1);
+  else if (dy > 50 && evScroll.startTop <= 3) moveTo(EV_FIRST - 1);
+}, { passive: true });
+// the same with a wheel or trackpad, but never on the momentum of the scroll that got us there
+evScroll.el.addEventListener('wheel', (e) => {
+  if (!evScroll.on) return;
+  const now = performance.now(), fresh = now - evScroll.wheelAt > 220;
+  evScroll.wheelAt = now;
+  const past = e.deltaY > 0 ? evAtEnd() : evScroll.el.scrollTop <= 3;
+  if (fresh) {
+    evScroll.wheelSum = 0; evScroll.wheelFrom = past;
+    evScroll.rolled = 0; evScroll.from = Math.round(evScroll.el.scrollTop / evScroll.h);
+  }
+  evScroll.rolled += e.deltaY;
+  // the browser's snapping would pull back every small notch: let the wheel roll freely, then
+  // settle on a celebration, leaning the way it was going
+  evScroll.el.classList.add('free');
+  clearTimeout(evScroll.settle);
+  const dir = Math.sign(e.deltaY);
+  evScroll.settle = setTimeout(() => {
+    if (!evScroll.on) return;
+    const at = evScroll.el.scrollTop / evScroll.h;
+    let to = Math.round(at + dir * 0.38);
+    if (evScroll.rolled > 40) to = Math.max(to, evScroll.from + 1);        // even one notch moves on
+    else if (evScroll.rolled < -40) to = Math.min(to, evScroll.from - 1);
+    scrollToEvent(EV_FIRST + Math.max(0, Math.min(N - 1, to)));
+    evScroll.settle = setTimeout(() => evScroll.el.classList.remove('free'), 900);
+  }, 170);
+  if (!past || !evScroll.wheelFrom) return;
+  evScroll.wheelSum += e.deltaY;
+  if (Math.abs(evScroll.wheelSum) > 40) moveTo(evScroll.wheelSum > 0 ? EV_LAST + 1 : EV_FIRST - 1);
+}, { passive: true });
+
 // how much silk fits on the screen at once; the banner first opens to the end of the last
 // family whose names fit, then reads on by itself
 let bnRoom = 400, bnOpen = 400;
@@ -199,6 +288,7 @@ function arrived() {
   }
   hint.textContent = 'Tap to continue';
   hint.classList.remove('long');
+  if (stop >= EV_FIRST && stop <= EV_LAST && N > 1) { enterEvents(); eventHint(); }
   reader.hintAt = Infinity;
   // show it soon after the section settles (a little later on the invitation, which writes itself in)
   const wait = stop === 1 ? 2600 : stop === 0 ? 400 : 800;
@@ -250,6 +340,10 @@ addEventListener('pointerup', (e) => {
   if (releaseBanner()) return;
   if (e.target.closest('a, button, #gate')) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (evScroll.on) {   // among the celebrations a tap does nothing, until the last of them
+    if (stop === EV_LAST && evAtEnd() && Math.hypot(dx, dy) < 12) next();
+    return;
+  }
   if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) go(dy < 0 ? 1 : -1);
   else if (Math.hypot(dx, dy) < 12) next();
 });
@@ -260,6 +354,7 @@ addEventListener('keydown', (e) => {
 // on a desktop the wheel steps through too, one section per flick
 let wheelAcc = 0, wheelAt = 0;
 addEventListener('wheel', (e) => {
+  if (evScroll.on) return;      // the celebrations scroll by themselves
   const now = performance.now();
   if (reader.on && !moving) {   // on the banner the wheel scrolls the silk
     state.len = Math.max(0, Math.min(bnLmax, state.len + e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
@@ -313,10 +408,10 @@ gsap.ticker.add(() => {
   const e = hero.travel;
   // which celebration we are standing in front of (the camera settles at whole numbers)
   const w = hero.walk;
-  const here = Math.abs(w - Math.round(w)) < 0.12 && Math.round(w) >= 1 && hero.venue < 0.08 ? Math.round(w) - 1 : -1;
+  const here = Math.abs(w - Math.round(w)) < (evScroll.on ? 0.24 : 0.12) && Math.round(w) >= 1 && hero.venue < 0.08 ? Math.round(w) - 1 : -1;
   if (here !== evShown) {
     if (evShown >= 0) evTimelines[evShown].timeScale(2.6).reverse();
-    if (here >= 0) evTimelines[here].timeScale(1).play();
+    if (here >= 0) evTimelines[here].timeScale(evScroll.on ? 1.7 : 1).play(); // quicker under a scrolling thumb
     evShown = here;
   }
   // the hint and the two small buttons turn ivory once night has fallen
@@ -395,7 +490,7 @@ function begin() {
 // screenshots: __go(v) jumps to v screen-heights along (past the last stop, it unrolls the banner)
 if (debug) {
   window.__go = (v) => {
-    moving?.kill(); moving = null;
+    moving?.kill(); moving = null; leaveEvents();
     const end = STOPS[STOPS.length - 1];
     state.v = Math.min(v, end);
     state.len = v > end ? (v - end) * VH : 0;

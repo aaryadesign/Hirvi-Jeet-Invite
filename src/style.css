@@ -263,6 +263,16 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 }
 #tap-hint.long { font-size: 16px; padding-left: 16px; padding-right: 16px; }
 body.reading { touch-action: none; }
+/* the celebrations scroll: an empty layer over the scene whose scroll position moves it (main.js) */
+#ev-scroll {
+  position: fixed; inset: 0; z-index: 3; display: none;
+  overflow-x: hidden; overflow-y: scroll; overscroll-behavior: contain; touch-action: pan-y;
+  scroll-snap-type: y mandatory; scrollbar-width: none; outline: none;
+}
+#ev-scroll::-webkit-scrollbar { display: none; }
+#ev-scroll.on { display: block; }
+#ev-scroll.free { scroll-snap-type: none; }
+#ev-scroll > i { display: block; height: 100%; scroll-snap-align: start; }
 #tap-hint.on { opacity: 1; transform: translate(-50%, 0); animation: nudge 2.8s ease-in-out .8s infinite; }
 @keyframes nudge { 50% { transform: translate(-50%, -3px); } }
 @keyframes breathe { 50% { opacity: .55; } }
