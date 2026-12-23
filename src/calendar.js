@@ -54,5 +54,5 @@ const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 export function setUpSaveDate(a) {
   a.href = apple ? V.ics : google;
   if (!apple) { a.target = '_blank'; a.rel = 'noopener'; }
-  a.setAttribute('aria-label', `Add to calendar: ${VERSION === 'reception' ? 'the Reception' : 'the celebrations'} on ${V.when.replace('&', 'and')} 2027`);
+  a.setAttribute('aria-label', `Add to calendar, tap to save / download: ${VERSION === 'reception' ? 'the Reception' : 'the celebrations'} on ${V.when.replace('&', 'and')} 2027`);
 }
